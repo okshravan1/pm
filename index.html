@@ -1,0 +1,2880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purple Martini Tech — Network Operations Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   ROOT VARIABLES
+═══════════════════════════════════════════════ */
+:root {
+  --bg:       #080612;
+  --bg2:      #0d0b1e;
+  --bg3:      #131028;
+  --bg4:      #1a1735;
+  --bg5:      #211e42;
+  --purple:   #7c3aed;
+  --purple2:  #6d28d9;
+  --purple-l: #a78bfa;
+  --purple-d: #2d1b69;
+  --green:    #22c55e;
+  --green-d:  #14532d;
+  --blue:     #38bdf8;
+  --blue-d:   #0c4a6e;
+  --red:      #f87171;
+  --red-d:    #7f1d1d;
+  --yellow:   #fbbf24;
+  --yellow-d: #78350f;
+  --orange:   #fb923c;
+  --teal:     #2dd4bf;
+  --pink:     #f472b6;
+  --text:     #e8e4ff;
+  --text2:    #9490c0;
+  --text3:    #4a4575;
+  --text4:    #2a2550;
+  --border:   rgba(120,110,200,0.12);
+  --border2:  rgba(120,110,200,0.06);
+  --r:        10px;
+  --r2:       7px;
+  --sidebar:  228px;
+  --topbar:   52px;
+}
+
+/* ── LIGHT THEME ── */
+html.light {
+  --bg:       #f4f3ff;
+  --bg2:      #ffffff;
+  --bg3:      #f0eeff;
+  --bg4:      #e8e5ff;
+  --bg5:      #d8d4f8;
+  --purple-l: #6d28d9;
+  --purple-d: #ede9fe;
+  --text:     #1a1535;
+  --text2:    #4c4680;
+  --text3:    #8b87b8;
+  --text4:    #bab7dc;
+  --border:   rgba(100,90,180,0.14);
+  --border2:  rgba(100,90,180,0.07);
+}
+html.light ::-webkit-scrollbar-thumb{background:var(--bg5);}
+html.light .boot-terminal{background:rgba(100,90,180,0.06);color:#4c4680;}
+html.light .terminal-box{background:rgba(100,90,180,0.05);color:#4c4680;}
+html.light .t-ts{color:var(--text4);}
+html.light .t-err{color:#dc2626;}
+html.light .t-warn{color:#b45309;}
+html.light .t-info{color:#1d4ed8;}
+html.light .t-sys{color:#6d28d9;}
+html.light #demo-banner{background:linear-gradient(90deg,#ede9fe,#f4f3ff,#ede9fe);border-color:rgba(109,40,217,0.2);}
+html.light .login-box{box-shadow:0 24px 60px rgba(100,90,200,0.12),0 0 0 1px rgba(109,40,217,0.1);}
+html.light .lf-input{background:#f8f7ff;border-color:rgba(109,40,217,0.15);color:var(--text);}
+html.light .lf-input::placeholder{color:var(--text3);}
+html.light .f-input,.light .f-select{background:#f8f7ff;}
+html.light .f-select{background:#f8f7ff;color:var(--text);}
+html.light select option{background:#f4f3ff;color:#1a1535;}
+html.light .toast-warn{background:#fffbeb;border-color:#fbbf2440;color:#92400e;}
+html.light .toast-crit{background:#fef2f2;border-color:#f8717140;color:#991b1b;}
+html.light .toast-ok{background:#f0fdf4;border-color:#22c55e40;color:#166534;}
+html.light .toast-info{background:#eff6ff;border-color:#38bdf840;color:#1e40af;}
+
+/* smooth theme transitions */
+*{transition:background-color 0.25s ease, border-color 0.2s ease, color 0.2s ease;}
+canvas,img,.nav-icon,.stat-value,.stat-change{transition:none !important;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:'Inter',sans-serif;color:var(--text);font-size:13px;line-height:1.5;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:3px;}
+button,input,select{font-family:'Inter',sans-serif;}
+a{color:var(--purple-l);text-decoration:none;}
+
+/* ═══════════════════════════════════════════════
+   DEMO BANNER
+═══════════════════════════════════════════════ */
+#demo-banner {
+  position:fixed;top:0;left:0;right:0;z-index:9999;
+  background:linear-gradient(90deg,var(--purple-d),var(--bg4),var(--purple-d));
+  border-bottom:1px solid rgba(139,92,246,0.3);
+  height:30px;display:flex;align-items:center;justify-content:center;gap:12px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--purple-l);
+  letter-spacing:0.5px;
+}
+.demo-dot{width:6px;height:6px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 6px var(--green);animation:pulse-dot 1.5s infinite;}
+#demo-banner span{color:var(--text2);}
+body{padding-top:30px;}
+
+/* ═══════════════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════════════ */
+#login-screen {
+  position:fixed;inset:0;top:30px;z-index:500;
+  background:var(--bg);display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+#login-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;
+}
+.login-bg-orb {
+  position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0;
+}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(124,58,237,0.22),transparent);top:-120px;left:-120px;animation:orb-drift1 18s ease-in-out infinite;}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(56,189,248,0.13),transparent);bottom:-80px;right:-80px;animation:orb-drift2 22s ease-in-out infinite;}
+.orb3{width:350px;height:350px;background:radial-gradient(circle,rgba(45,212,191,0.10),transparent);top:50%;left:50%;transform:translate(-50%,-50%);animation:orb-drift3 26s ease-in-out infinite;}
+@keyframes orb-drift1{0%,100%{transform:translate(0,0);}33%{transform:translate(60px,40px);}66%{transform:translate(-30px,70px);}}
+@keyframes orb-drift2{0%,100%{transform:translate(0,0);}40%{transform:translate(-50px,-40px);}70%{transform:translate(30px,-70px);}}
+@keyframes orb-drift3{0%,100%{transform:translate(-50%,-50%);}50%{transform:translate(-46%,-54%);}}
+.login-box {
+  width:420px;position:relative;z-index:2;
+  background:rgba(13,11,30,0.88);border:1px solid rgba(124,58,237,0.25);
+  border-radius:16px;overflow:hidden;
+  box-shadow:0 40px 80px rgba(0,0,0,0.7),0 0 0 1px rgba(124,58,237,0.12),0 0 60px rgba(124,58,237,0.06);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+html.light .login-box{
+  background:rgba(255,255,255,0.9);border-color:rgba(109,40,217,0.2);
+  box-shadow:0 24px 60px rgba(100,90,200,0.15),0 0 0 1px rgba(109,40,217,0.1);
+}
+.login-top{
+  padding:28px 30px 24px;border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,rgba(124,58,237,0.1),transparent);
+}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.login-logo-icon{
+  width:42px;height:42px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple),#2563eb);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:800;color:#fff;letter-spacing:-1px;
+  box-shadow:0 0 20px rgba(124,58,237,0.4);
+}
+.login-logo-name{font-size:18px;font-weight:800;letter-spacing:-0.5px;}
+.login-logo-sub{font-size:10px;color:var(--text3);font-family:'JetBrains Mono';margin-top:1px;}
+.boot-terminal{
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;
+  background:rgba(0,0,0,0.4);border-radius:8px;padding:14px;
+  min-height:108px;color:#4ade80;line-height:1.9;border:1px solid var(--border2);
+}
+.boot-terminal .dim{color:var(--text3);}
+.boot-terminal .info{color:var(--blue);}
+.boot-terminal span{display:block;animation:fadeUp 0.2s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.login-form{padding:26px 30px;}
+.lf-group{margin-bottom:16px;}
+.lf-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:6px;display:block;}
+.lf-input{
+  width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);
+  color:var(--text);font-family:'JetBrains Mono';font-size:13px;padding:10px 13px;
+  outline:none;transition:border-color 0.15s,box-shadow 0.15s;
+}
+.lf-input:focus{border-color:rgba(124,58,237,0.5);box-shadow:0 0 0 3px rgba(124,58,237,0.08);}
+.lf-input::placeholder{color:var(--text3);}
+.lf-btn{
+  width:100%;padding:11px;border-radius:var(--r2);margin-top:4px;
+  background:linear-gradient(135deg,var(--purple),#4f46e5);
+  color:#fff;font-family:'Inter';font-size:13px;font-weight:700;
+  border:none;cursor:pointer;transition:opacity 0.15s;letter-spacing:0.3px;
+}
+.lf-btn:hover{opacity:0.88;}
+.lf-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:10px;font-family:'JetBrains Mono';}
+.lf-err{font-size:11px;color:var(--red);text-align:center;margin-top:7px;min-height:15px;}
+
+/* ═══════════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════════ */
+.app{display:none;height:calc(100vh - 30px);overflow:hidden;flex-direction:row;}
+.app.visible{display:flex;}
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════ */
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;height:100%;
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.sb-logo{
+  padding:16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.sb-logo-icon{
+  width:34px;height:34px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple),#2563eb);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;color:#fff;
+}
+.sb-logo-name{font-size:15px;font-weight:800;letter-spacing:-0.4px;}
+.sb-logo-ver{font-size:9px;color:var(--text3);font-family:'JetBrains Mono';}
+
+.nav-section{padding:14px 10px 4px;}
+.nav-section-label{font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;padding:0 8px;margin-bottom:4px;}
+.nav-item{
+  display:flex;align-items:center;gap:9px;padding:7px 8px;
+  border-radius:var(--r2);cursor:pointer;color:var(--text2);
+  font-size:12.5px;font-weight:600;margin-bottom:1px;
+  transition:all 0.12s;border:1px solid transparent;
+}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:rgba(124,58,237,0.14);color:var(--purple-l);border-color:rgba(124,58,237,0.22);}
+.nav-icon{font-size:13px;width:16px;text-align:center;flex-shrink:0;}
+.nav-badge{
+  margin-left:auto;font-family:'JetBrains Mono';font-size:9.5px;
+  padding:1px 7px;border-radius:20px;font-weight:500;
+}
+.nb-green{background:rgba(34,197,94,0.14);color:var(--green);}
+.nb-red{background:rgba(248,113,113,0.14);color:var(--red);}
+.nb-purple{background:rgba(124,58,237,0.14);color:var(--purple-l);}
+.nb-gray{background:rgba(255,255,255,0.05);color:var(--text3);}
+.nb-blue{background:rgba(56,189,248,0.12);color:var(--blue);}
+
+.sb-regions{padding:12px 10px 4px;flex:1;overflow-y:auto;}
+.region-item{
+  display:flex;align-items:center;gap:8px;padding:5px 8px;
+  border-radius:var(--r2);cursor:pointer;font-size:11.5px;color:var(--text2);
+  font-weight:500;margin-bottom:1px;transition:all 0.1s;
+}
+.region-item:hover{background:var(--bg3);color:var(--text);}
+.region-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.region-code{margin-left:auto;font-family:'JetBrains Mono';font-size:9px;padding:1px 6px;border-radius:10px;background:rgba(56,189,248,0.1);color:var(--blue);}
+
+.sb-bottom{padding:12px;border-top:1px solid var(--border);}
+.user-card{
+  display:flex;align-items:center;gap:9px;padding:8px 9px;
+  border-radius:var(--r);cursor:pointer;border:1px solid transparent;
+  transition:all 0.12s;
+}
+.user-card:hover{background:var(--bg3);border-color:var(--border);}
+.user-avatar{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple),#06b6d4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#fff;
+}
+.user-name{font-size:12px;font-weight:700;}
+.user-role{font-size:10px;color:var(--text3);}
+.user-status{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);}
+
+/* ═══════════════════════════════════════════════
+   MAIN AREA
+═══════════════════════════════════════════════ */
+.main-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+
+/* ═══════════════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════════════ */
+.topbar{
+  height:var(--topbar);flex-shrink:0;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 18px;gap:12px;
+}
+.tb-breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px;}
+.tb-root{color:var(--text3);font-weight:600;}
+.tb-sep{color:var(--text4);}
+.tb-cur{color:var(--text);font-weight:700;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.live-chip{
+  display:flex;align-items:center;gap:6px;
+  font-size:10px;font-weight:700;color:var(--green);
+  background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);
+  padding:3px 10px;border-radius:20px;letter-spacing:0.3px;
+}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse-dot 1.4s infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.tb-clock{font-family:'JetBrains Mono';font-size:11px;color:var(--text3);}
+.tb-search{
+  display:flex;align-items:center;gap:7px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);
+  padding:5px 11px;transition:border-color 0.12s;
+}
+.tb-search:focus-within{border-color:rgba(124,58,237,0.3);}
+.tb-search input{background:none;border:none;outline:none;color:var(--text);font-size:12px;width:170px;font-family:'Inter';}
+.tb-search input::placeholder{color:var(--text3);}
+.tb-btn{
+  padding:5px 12px;border-radius:var(--r2);font-size:11px;font-weight:600;
+  cursor:pointer;border:1px solid var(--border);background:transparent;
+  color:var(--text2);transition:all 0.12s;
+}
+.tb-btn:hover{background:var(--bg3);color:var(--text);}
+
+/* ═══════════════════════════════════════════════
+   PAGES
+═══════════════════════════════════════════════ */
+.page{display:none;flex:1;overflow-y:auto;padding:18px;}
+.page.active{display:block;}
+.page::-webkit-scrollbar{width:3px;}
+
+/* ═══════════════════════════════════════════════
+   COMMON COMPONENTS
+═══════════════════════════════════════════════ */
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.card-hd{
+  padding:13px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.card-title{font-size:13px;font-weight:700;letter-spacing:-0.2px;}
+.card-sub{font-size:10.5px;color:var(--text3);}
+.card-actions{margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+
+/* STAT CARDS */
+.stat-grid{display:grid;gap:12px;margin-bottom:16px;}
+.sg4{grid-template-columns:repeat(4,1fr);}
+.sg5{grid-template-columns:repeat(5,1fr);}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px;position:relative;overflow:hidden;transition:border-color 0.15s;
+}
+.stat-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent,var(--purple)),transparent);
+  opacity:0.7;
+}
+.stat-card:hover{border-color:rgba(124,58,237,0.25);}
+.stat-label{font-size:9.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:10px;}
+.stat-value{font-size:28px;font-weight:800;letter-spacing:-1.5px;line-height:1;}
+.stat-change{font-size:11px;font-weight:600;margin-top:6px;display:flex;align-items:center;gap:4px;}
+.up{color:var(--green);}
+.down{color:var(--red);}
+.neu{color:var(--text3);}
+
+/* TAGS */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:0.2px;}
+.tag-green{background:rgba(34,197,94,0.12);color:var(--green);border:1px solid rgba(34,197,94,0.2);}
+.tag-red{background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.2);}
+.tag-yellow{background:rgba(251,191,36,0.12);color:var(--yellow);border:1px solid rgba(251,191,36,0.2);}
+.tag-blue{background:rgba(56,189,248,0.1);color:var(--blue);border:1px solid rgba(56,189,248,0.18);}
+.tag-purple{background:rgba(124,58,237,0.12);color:var(--purple-l);border:1px solid rgba(124,58,237,0.2);}
+.tag-gray{background:rgba(255,255,255,0.05);color:var(--text3);border:1px solid var(--border);}
+.tag-teal{background:rgba(45,212,191,0.1);color:var(--teal);border:1px solid rgba(45,212,191,0.2);}
+.tag-orange{background:rgba(251,146,60,0.1);color:var(--orange);border:1px solid rgba(251,146,60,0.2);}
+
+/* STATUS DOT */
+.s-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.s-dot.online{background:var(--green);box-shadow:0 0 5px var(--green);animation:pulse-dot 2s infinite;}
+.s-dot.hiload{background:var(--yellow);box-shadow:0 0 5px var(--yellow);}
+.s-dot.offline{background:var(--red);}
+.s-dot.maint{background:var(--blue);}
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:var(--r2);font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all 0.15s;font-family:'Inter';}
+.btn-primary{background:var(--purple);color:#fff;}
+.btn-primary:hover{background:var(--purple2);}
+.btn-secondary{background:var(--bg4);color:var(--text2);border:1px solid var(--border);}
+.btn-secondary:hover{background:var(--bg5);color:var(--text);}
+.btn-success{background:rgba(34,197,94,0.14);color:var(--green);border:1px solid rgba(34,197,94,0.22);}
+.btn-danger{background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.2);}
+.btn-icon{padding:5px 7px;border-radius:var(--r2);background:transparent;border:1px solid var(--border);color:var(--text3);cursor:pointer;font-size:12px;transition:all 0.12s;}
+.btn-icon:hover{background:var(--bg3);color:var(--text);border-color:var(--border);}
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:4px;transition:color 0.12s;}
+.icon-btn:hover{color:var(--text);}
+
+/* TABLES */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:10px 14px;text-align:left;font-size:9.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;border-bottom:1px solid var(--border);background:var(--bg3);white-space:nowrap;cursor:pointer;user-select:none;}
+thead th:hover{color:var(--text);}
+tbody tr{border-bottom:1px solid var(--border2);transition:background 0.1s;}
+tbody tr:hover{background:var(--bg3);}
+tbody tr:last-child{border-bottom:none;}
+tbody td{padding:11px 14px;font-size:12px;white-space:nowrap;}
+.mono{font-family:'JetBrains Mono';font-size:11px;}
+
+/* PROGRESS BAR */
+.prog-track{height:4px;background:var(--bg5);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;transition:width 1s ease;}
+
+/* INPUTS */
+.f-input,.f-select{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);
+  color:var(--text);font-family:'JetBrains Mono';font-size:12px;
+  padding:7px 11px;outline:none;transition:border-color 0.12s;
+}
+.f-input:focus,.f-select:focus{border-color:rgba(124,58,237,0.4);}
+.f-input::placeholder{color:var(--text3);}
+.f-select{cursor:pointer;}
+
+/* ═══════════════════════════════════════════════
+   OVERVIEW PAGE
+═══════════════════════════════════════════════ */
+.ov-grid{display:grid;grid-template-columns:1fr 310px;gap:14px;}
+#map-canvas{display:block;width:100%;cursor:crosshair;}
+.terminal-box{
+  background:rgba(0,0,0,0.4);border-top:1px solid var(--border);
+  font-family:'JetBrains Mono';font-size:10.5px;color:#4ade80;
+  padding:10px 14px;overflow-y:auto;line-height:1.85;height:130px;
+}
+.t-ts{color:var(--text4);margin-right:7px;}
+.t-warn{color:var(--yellow);}
+.t-err{color:var(--red);}
+.t-info{color:var(--blue);}
+.t-sys{color:var(--purple-l);}
+.t-line{animation:fadeUp 0.2s ease;}
+
+.reg-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-bottom:1px solid var(--border2);
+  cursor:pointer;transition:background 0.1s;
+}
+.reg-row:last-child{border-bottom:none;}
+.reg-row:hover{background:var(--bg3);}
+.reg-code{font-family:'JetBrains Mono';font-size:10px;color:var(--blue);width:30px;flex-shrink:0;}
+.reg-city{font-size:12px;font-weight:600;flex:1;}
+.reg-lat-val{font-family:'JetBrains Mono';font-size:11px;width:44px;text-align:right;}
+.reg-bar{width:50px;height:3px;background:var(--bg5);border-radius:2px;overflow:hidden;}
+.reg-bar-fill{height:100%;border-radius:2px;transition:width 1s ease,background 1s ease;}
+
+.bh-row{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 14px;border-bottom:1px solid var(--border2);
+}
+.bh-row:last-child{border-bottom:none;}
+.bh-badge{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;flex-shrink:0;}
+.bh-name{flex:1;font-size:12px;font-weight:600;}
+.bh-bars{display:flex;gap:3px;}
+.bh-uptime{font-family:'JetBrains Mono';font-size:10px;width:40px;text-align:right;}
+
+/* ═══════════════════════════════════════════════
+   STORE DIRECTORY PAGE
+═══════════════════════════════════════════════ */
+.dir-filters{display:flex;align-items:center;gap:9px;margin-bottom:14px;flex-wrap:wrap;}
+.dir-search-wrap{display:flex;align-items:center;gap:7px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:6px 11px;flex:1;max-width:260px;}
+.dir-search-wrap input{background:none;border:none;outline:none;color:var(--text);font-size:12px;width:100%;font-family:'Inter';}
+.dir-search-wrap input::placeholder{color:var(--text3);}
+
+/* ═══════════════════════════════════════════════
+   INCIDENTS PAGE
+═══════════════════════════════════════════════ */
+.inc-layout{display:grid;grid-template-columns:1fr 330px;gap:14px;}
+.inc-list{display:flex;flex-direction:column;gap:8px;}
+.inc-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 16px;display:flex;gap:12px;cursor:pointer;transition:border-color 0.15s;
+}
+.inc-card:hover{border-color:rgba(124,58,237,0.3);}
+.inc-card.active{border-color:rgba(124,58,237,0.5);background:rgba(124,58,237,0.05);}
+.inc-sev-bar{width:3px;border-radius:2px;flex-shrink:0;align-self:stretch;}
+.inc-body{flex:1;min-width:0;}
+.inc-title-text{font-size:13px;font-weight:700;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.inc-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.inc-id{font-family:'JetBrains Mono';font-size:10px;color:var(--text3);}
+.inc-time{font-size:10px;color:var(--text3);}
+
+.inc-detail{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  display:flex;flex-direction:column;overflow:hidden;position:sticky;top:0;max-height:calc(100vh - 160px);
+}
+.idp-hd{padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.idp-body{padding:14px 16px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px;}
+.idp-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border2);}
+.idp-row:last-child{border-bottom:none;}
+.idp-key{font-size:10.5px;color:var(--text3);font-weight:600;}
+.idp-val{font-size:12px;font-weight:700;text-align:right;}
+.timeline{display:flex;flex-direction:column;}
+.tl-item{display:flex;gap:10px;position:relative;padding-bottom:14px;}
+.tl-item:last-child{padding-bottom:0;}
+.tl-line-wrap{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+.tl-dot{width:9px;height:9px;border-radius:50%;background:var(--purple);flex-shrink:0;margin-top:3px;box-shadow:0 0 6px var(--purple);}
+.tl-conn{flex:1;width:1px;background:var(--border);margin-top:4px;}
+.tl-item:last-child .tl-conn{display:none;}
+.tl-event{font-size:12px;font-weight:600;margin-bottom:2px;}
+.tl-ts{font-size:10px;color:var(--text3);font-family:'JetBrains Mono';}
+
+/* ═══════════════════════════════════════════════
+   ANALYTICS PAGE
+═══════════════════════════════════════════════ */
+.ana-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.chart-body{padding:14px 16px;}
+canvas.chart-cv{display:block;width:100%;}
+.period-btns{display:flex;gap:3px;}
+.period-btn{padding:3px 9px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;border:none;background:transparent;color:var(--text3);transition:all 0.12s;font-family:'Inter';}
+.period-btn.active{background:var(--bg5);color:var(--text);}
+
+.perf-row{display:flex;align-items:center;gap:11px;padding:9px 14px;border-bottom:1px solid var(--border2);}
+.perf-row:last-child{border-bottom:none;}
+.perf-rank{font-family:'JetBrains Mono';font-size:11px;color:var(--text3);width:18px;}
+.perf-badge2{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;flex-shrink:0;}
+.perf-name2{flex:1;font-size:12px;font-weight:600;}
+.perf-bar-wrap{width:90px;}
+.perf-uptime-val{font-family:'JetBrains Mono';font-size:11px;width:40px;text-align:right;}
+.donut-legend{display:flex;flex-direction:column;gap:8px;flex:1;}
+.dl-row{display:flex;align-items:center;gap:8px;font-size:11px;}
+.dl-swatch{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+
+/* ═══════════════════════════════════════════════
+   SETTINGS PAGE
+═══════════════════════════════════════════════ */
+.settings-layout{display:grid;grid-template-columns:200px 1fr;gap:16px;}
+.settings-nav{display:flex;flex-direction:column;gap:2px;}
+.sn-item{padding:8px 12px;border-radius:var(--r2);font-size:12px;font-weight:600;cursor:pointer;color:var(--text2);transition:all 0.12s;border:1px solid transparent;}
+.sn-item:hover{background:var(--bg3);color:var(--text);}
+.sn-item.active{background:rgba(124,58,237,0.12);color:var(--purple-l);border-color:rgba(124,58,237,0.2);}
+.sp{display:none;}
+.sp.active{display:block;}
+.settings-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:14px;}
+.sc-hd{padding:14px 18px;border-bottom:1px solid var(--border);}
+.sc-title{font-size:13px;font-weight:700;}
+.sc-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.sc-row{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--border2);}
+.sc-row:last-child{border-bottom:none;}
+.sc-info{flex:1;}
+.sc-label{font-size:12px;font-weight:600;margin-bottom:2px;}
+.sc-desc{font-size:11px;color:var(--text3);}
+.toggle{width:36px;height:20px;border-radius:10px;background:var(--bg5);position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;border:1px solid var(--border);}
+.toggle.on{background:var(--purple);}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left 0.2s;}
+.toggle.on::after{left:18px;}
+.threshold-inp{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);font-family:'JetBrains Mono';font-size:12px;padding:5px 9px;outline:none;width:80px;text-align:right;transition:border-color 0.12s;}
+.threshold-inp:focus{border-color:rgba(124,58,237,0.4);}
+.user-row{display:flex;align-items:center;gap:11px;padding:10px 14px;border-bottom:1px solid var(--border2);}
+.user-row:last-child{border-bottom:none;}
+.u-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
+.u-name{font-size:12px;font-weight:700;}
+.u-email{font-size:10.5px;color:var(--text3);}
+.u-role{font-size:9.5px;padding:2px 8px;border-radius:20px;font-weight:700;}
+.int-row{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--border2);}
+.int-row:last-child{border-bottom:none;}
+.int-icon{font-size:20px;flex-shrink:0;}
+.int-info{flex:1;}
+.int-name{font-size:12px;font-weight:700;margin-bottom:2px;}
+.int-desc{font-size:11px;color:var(--text3);}
+
+/* ═══════════════════════════════════════════════
+   TOASTS
+═══════════════════════════════════════════════ */
+#toasts{position:fixed;top:58px;right:12px;z-index:9998;display:flex;flex-direction:column;gap:7px;pointer-events:none;}
+.toast{
+  padding:10px 14px;border-radius:var(--r);font-size:11.5px;font-weight:600;
+  display:flex;align-items:center;gap:9px;pointer-events:none;min-width:265px;
+  animation:toastIn 0.3s ease,toastFade 0.3s ease 4.5s forwards;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(14px);}to{opacity:1;transform:translateX(0);}}
+@keyframes toastFade{to{opacity:0;transform:translateX(14px);}}
+.toast-warn{background:#1c180a;border:1px solid rgba(251,191,36,0.3);color:var(--yellow);}
+.toast-crit{background:#1a0909;border:1px solid rgba(248,113,113,0.3);color:var(--red);}
+.toast-ok{background:#091a0e;border:1px solid rgba(34,197,94,0.3);color:var(--green);}
+.toast-info{background:#09101a;border:1px solid rgba(56,189,248,0.3);color:var(--blue);}
+
+/* ═══════════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════════ */
+.flex{display:flex;}.flex-1{flex:1;}.gap-6{gap:6px;}.gap-8{gap:8px;}.gap-12{gap:12px;}.items-center{align-items:center;}.justify-between{justify-content:space-between;}
+.mt-12{margin-top:12px;}.mt-14{margin-top:14px;}.mt-16{margin-top:16px;}.mb-12{margin-bottom:12px;}.mb-14{margin-bottom:14px;}.mb-16{margin-bottom:16px;}
+.text-muted{color:var(--text3);}.text-sm{font-size:11px;}.fw-700{font-weight:700;}
+.empty{text-align:center;padding:40px;color:var(--text3);font-size:12px;}
+</style>
+</head>
+<body>
+
+<!-- DEMO BANNER -->
+<div id="demo-banner">
+  <div class="demo-dot"></div>
+  LIVE DEMO MODE
+  <span>·</span>
+  <span>All data is simulated in real-time</span>
+  <span>·</span>
+  <span>Built by TagDog Media Private Limited for Purple Martini Tech</span>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <canvas id="login-canvas"></canvas>
+  <div class="login-bg-orb orb1"></div>
+  <div class="login-bg-orb orb2"></div>
+  <div class="login-bg-orb orb3"></div>
+  <div class="login-box">
+    <div class="login-top">
+      <div class="login-logo">
+        <div class="login-logo-icon">PM</div>
+        <div>
+          <div class="login-logo-name">Purple Martini Tech</div>
+          <div class="login-logo-sub">Network Operations Center v3.0.0</div>
+        </div>
+      </div>
+      <div class="boot-terminal" id="boot-log"></div>
+    </div>
+    <div class="login-form">
+      <div class="lf-group">
+        <label class="lf-label">Username</label>
+        <input class="lf-input" id="l-user" placeholder="admin" autocomplete="off">
+      </div>
+      <div class="lf-group">
+        <label class="lf-label">Password</label>
+        <input class="lf-input" type="password" id="l-pass" placeholder="Enter password">
+      </div>
+      <button class="lf-btn" onclick="doLogin()">Sign in to Purple Martini Tech</button>
+      <div class="lf-hint">admin / admin123</div>
+      <div class="lf-err" id="l-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">PM</div>
+      <div>
+        <div class="sb-logo-name">PM Tech</div>
+        <div class="sb-logo-ver">NOC v3.0.0</div>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Operations</div>
+      <div class="nav-item active" onclick="nav('overview',this)">
+        <span class="nav-icon">⬡</span>Overview
+        <span class="nav-badge nb-green" id="nb-active">52</span>
+      </div>
+      <div class="nav-item" onclick="nav('directory',this)">
+        <span class="nav-icon">▤</span>Store Directory
+        <span class="nav-badge nb-gray">60</span>
+      </div>
+      <div class="nav-item" onclick="nav('incidents',this)">
+        <span class="nav-icon">◎</span>Incidents
+        <span class="nav-badge nb-red" id="nb-inc">7</span>
+      </div>
+      <div class="nav-item" onclick="nav('analytics',this)">
+        <span class="nav-icon">◈</span>Analytics
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">System</div>
+      <div class="nav-item" onclick="nav('settings',this)">
+        <span class="nav-icon">⚙</span>Settings
+      </div>
+    </div>
+
+    <div class="sb-regions">
+      <div class="nav-section-label" style="padding:0 8px;margin-bottom:6px">Regions</div>
+      <div id="region-sidebar"></div>
+    </div>
+
+    <div class="sb-bottom">
+      <div class="user-card">
+        <div class="user-avatar">A</div>
+        <div>
+          <div class="user-name">Admin User</div>
+          <div class="user-role">Ops Manager</div>
+        </div>
+        <div class="user-status"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <div class="topbar">
+      <div class="tb-breadcrumb">
+        <span class="tb-root">Purple Martini</span>
+        <span class="tb-sep">/</span>
+        <span class="tb-cur" id="tb-cur">Overview</span>
+      </div>
+      <div class="tb-search">
+        <span style="color:var(--text3);font-size:12px">⌕</span>
+        <input type="text" placeholder="Search stores, brands, nodes…">
+      </div>
+      <div class="tb-right">
+        <div class="live-chip"><div class="live-dot"></div>LIVE</div>
+        <div class="tb-clock" id="tb-clock">--:--:-- UTC</div>
+        <!-- THEME TOGGLE -->
+        <button class="tb-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle theme" style="padding:5px 10px;font-size:15px;letter-spacing:0">🌙</button>
+        <button class="tb-btn" onclick="doLogout()">Sign out</button>
+      </div>
+    </div>
+
+<!-- WELCOME POPUP OVERLAY -->
+<div id="welcome-overlay" style="display:none;position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+  <div id="welcome-modal" style="
+    width:460px;background:var(--bg2);border:1px solid rgba(124,58,237,0.3);
+    border-radius:16px;overflow:hidden;
+    box-shadow:0 40px 80px rgba(0,0,0,0.5),0 0 0 1px rgba(124,58,237,0.1);
+    position:relative;animation:wm-in 0.4s cubic-bezier(.22,.68,0,.99);
+  ">
+    <style>
+      @keyframes wm-in{from{opacity:0;transform:translateY(20px) scale(0.96);}to{opacity:1;transform:translateY(0) scale(1);}}
+    </style>
+    <!-- Gradient top bar -->
+    <div style="height:4px;background:linear-gradient(90deg,#7c3aed,#38bdf8,#2dd4bf)"></div>
+    <div style="padding:28px 28px 10px">
+      <!-- Avatar + greeting -->
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+        <div style="width:54px;height:54px;border-radius:50%;flex-shrink:0;
+          background:linear-gradient(135deg,#7c3aed,#2563eb);
+          display:flex;align-items:center;justify-content:center;
+          font-size:22px;font-weight:800;color:#fff;
+          box-shadow:0 0 0 3px rgba(124,58,237,0.2)">S</div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:3px">Master Admin</div>
+          <div style="font-size:22px;font-weight:800;letter-spacing:-0.5px">Hello, Shravan 👋</div>
+        </div>
+      </div>
+      <!-- Message -->
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:20px">
+        <div style="font-size:13px;color:var(--text2);line-height:1.65">
+          Welcome back to <strong style="color:var(--text)">Purple Martini Tech NOC</strong>.<br>
+          You have <strong style="color:var(--red)">2 critical incidents</strong> and <strong style="color:var(--yellow)">5 alerts</strong> pending review.
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--green)">
+            <div style="width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green)"></div>
+            52 nodes online
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--red)">
+            <div style="width:7px;height:7px;border-radius:50%;background:var(--red)"></div>
+            8 nodes offline
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--yellow)">
+            <div style="width:7px;height:7px;border-radius:50%;background:var(--yellow)"></div>
+            7 open incidents
+          </div>
+        </div>
+      </div>
+      <!-- Actions -->
+      <div style="display:flex;gap:10px;margin-bottom:22px">
+        <button onclick="welcomeGoIncidents()" style="
+          flex:1;padding:11px;border-radius:8px;
+          background:linear-gradient(135deg,#7c3aed,#4f46e5);
+          color:#fff;font-family:'Inter';font-size:13px;font-weight:700;
+          border:none;cursor:pointer;transition:opacity 0.15s;
+        " onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+          🚨 See Incidents
+        </button>
+        <button onclick="closeWelcome()" style="
+          flex:1;padding:11px;border-radius:8px;
+          background:var(--bg4);color:var(--text2);
+          font-family:'Inter';font-size:13px;font-weight:600;
+          border:1px solid var(--border);cursor:pointer;transition:all 0.15s;
+        " onmouseover="this.style.background='var(--bg5)'" onmouseout="this.style.background='var(--bg4)'">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <!-- ══ PAGE: OVERVIEW ══ -->
+    <div class="page active" id="page-overview">
+      <div class="stat-grid sg5">
+        <div class="stat-card" style="--accent:var(--green)">
+          <div class="stat-label">Active Nodes</div>
+          <div class="stat-value up" id="ov-active">52</div>
+          <div class="stat-change up" id="ov-active-chg">↑ +3 from yesterday</div>
+          <canvas id="spark-active" style="width:100%;height:32px;display:block;margin-top:8px;opacity:0.7"></canvas>
+        </div>
+        <div class="stat-card" style="--accent:var(--red)">
+          <div class="stat-label">Offline Nodes</div>
+          <div class="stat-value down" id="ov-offline">8</div>
+          <div class="stat-change down" id="ov-offline-chg">↑ +2 this hour</div>
+          <canvas id="spark-offline" style="width:100%;height:32px;display:block;margin-top:8px;opacity:0.7"></canvas>
+        </div>
+        <div class="stat-card" style="--accent:var(--blue)">
+          <div class="stat-label">Avg Latency</div>
+          <div class="stat-value" id="ov-latency" style="color:var(--blue)">23<span style="font-size:15px;font-weight:500"> ms</span></div>
+          <div class="stat-change neu" id="ov-lat-chg">Nominal</div>
+          <canvas id="spark-latency" style="width:100%;height:32px;display:block;margin-top:8px;opacity:0.7"></canvas>
+        </div>
+        <div class="stat-card" style="--accent:var(--purple-l)">
+          <div class="stat-label">Total Traffic</div>
+          <div class="stat-value" id="ov-traffic" style="color:var(--purple-l)">847<span style="font-size:15px;font-weight:500"> GB</span></div>
+          <div class="stat-change up">↑ +3.2 GB/hr</div>
+          <canvas id="spark-traffic" style="width:100%;height:32px;display:block;margin-top:8px;opacity:0.7"></canvas>
+        </div>
+        <div class="stat-card" style="--accent:var(--yellow)">
+          <div class="stat-label">Open Incidents</div>
+          <div class="stat-value down" id="ov-inc">7</div>
+          <div class="stat-change down">2 critical</div>
+          <canvas id="spark-inc" style="width:100%;height:32px;display:block;margin-top:8px;opacity:0.7"></canvas>
+        </div>
+      </div>
+
+      <div class="ov-grid">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-hd">
+              <div>
+                <div class="card-title">Global Network Map</div>
+                <div class="card-sub">Real-time node telemetry · 6 regions</div>
+              </div>
+              <div class="card-actions">
+                <span class="tag tag-green">● Live</span>
+                <span class="tag tag-purple" id="map-badge">52 Online</span>
+              </div>
+            </div>
+            <canvas id="map-canvas" height="220"></canvas>
+            <div class="terminal-box" id="terminal"></div>
+          </div>
+          <!-- LIVE BANDWIDTH STRIP -->
+          <div class="card">
+            <div class="card-hd">
+              <div>
+                <div class="card-title">Live Bandwidth</div>
+                <div class="card-sub">Inbound · Outbound · Overhead — real-time</div>
+              </div>
+              <div class="card-actions">
+                <span style="display:flex;align-items:center;gap:12px;font-size:10px">
+                  <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:2px;background:#8b5cf6;display:inline-block;border-radius:2px"></span><span style="color:var(--text3)">Inbound</span></span>
+                  <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:2px;background:#38bdf8;display:inline-block;border-radius:2px"></span><span style="color:var(--text3)">Outbound</span></span>
+                  <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:2px;background:#2dd4bf;display:inline-block;border-radius:2px"></span><span style="color:var(--text3)">Overhead</span></span>
+                </span>
+              </div>
+            </div>
+            <div style="padding:12px 14px 10px">
+              <canvas id="ov-bw-strip" style="width:100%;height:90px;display:block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-hd">
+              <div class="card-title">Region Status</div>
+              <div class="card-actions"><span class="tag tag-blue">6 active</span></div>
+            </div>
+            <div id="region-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-hd">
+              <div class="card-title">Brand Health</div>
+              <div class="card-actions"><button class="btn btn-secondary" style="font-size:10px;padding:3px 9px" onclick="nav('analytics',document.querySelectorAll('.nav-item')[3])">Full Report →</button></div>
+            </div>
+            <div id="brand-health"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: DIRECTORY — Level 1: Brand Grid ══ -->
+    <div class="page" id="page-directory">
+      <div id="dir-level-brands">
+        <div style="margin-bottom:16px">
+          <div style="font-size:20px;font-weight:800;letter-spacing:-0.4px">Store Directory</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px">60 stores · 10 brands · 6 cities — click a brand to explore</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px" id="brand-grid"></div>
+      </div>
+
+      <!-- Level 2: City stores for a brand -->
+      <div id="dir-level-city" style="display:none">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <button class="btn btn-secondary" style="font-size:11px;padding:5px 12px" onclick="dirBack('brands')">← All Brands</button>
+          <div id="dir-brand-hero" style="display:flex;align-items:center;gap:12px"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px" id="city-store-grid"></div>
+      </div>
+
+      <!-- Level 3: Individual store analytics -->
+      <div id="dir-level-store" style="display:none">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+          <button class="btn btn-secondary" style="font-size:11px;padding:5px 12px" onclick="dirBack('brands')">← All Brands</button>
+          <span style="color:var(--text3)">›</span>
+          <button class="btn btn-secondary" style="font-size:11px;padding:5px 12px" id="back-to-city-btn" onclick="dirBack('city')">← Back to Stores</button>
+          <span style="color:var(--text3)">›</span>
+          <span style="font-size:13px;font-weight:700;color:var(--text)" id="store-detail-title">Store</span>
+          <div style="margin-left:auto;display:flex;gap:8px">
+            <button class="btn btn-success" style="font-size:11px" onclick="showToast('Ping sent','ok')">⚡ Ping</button>
+            <button class="btn btn-secondary" style="font-size:11px" onclick="showToast('Restarting node…','info')">↺ Restart</button>
+            <button class="btn btn-danger" style="font-size:11px" onclick="showToast('Node flagged for maintenance','warn')">⚑ Flag</button>
+          </div>
+        </div>
+        <div id="store-analytics-body"></div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: INCIDENTS ══ -->
+    <div class="page" id="page-incidents">
+      <div class="stat-grid sg4" style="margin-bottom:14px">
+        <div class="stat-card" style="--accent:var(--red)">
+          <div class="stat-label">Critical</div>
+          <div class="stat-value down">2</div>
+          <div class="stat-change down">Needs immediate action</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--orange)">
+          <div class="stat-label">High</div>
+          <div class="stat-value" style="color:var(--orange)">3</div>
+          <div class="stat-change neu">Response within 1h</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--yellow)">
+          <div class="stat-label">Medium</div>
+          <div class="stat-value" style="color:var(--yellow)">2</div>
+          <div class="stat-change neu">Monitoring</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--green)">
+          <div class="stat-label">Resolved Today</div>
+          <div class="stat-value up">14</div>
+          <div class="stat-change up">Avg 22min MTTR</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="createIncident()">+ New Incident</button>
+        <select class="f-select" id="inc-f-sev" onchange="renderIncidents()" style="font-size:11px">
+          <option value="">All Severity</option>
+          <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+        <select class="f-select" id="inc-f-st" onchange="renderIncidents()" style="font-size:11px">
+          <option value="">All Status</option>
+          <option>Open</option><option>Investigating</option><option>Resolved</option>
+        </select>
+        <div style="margin-left:auto;font-size:11px;color:var(--text3)" id="inc-count">7 incidents</div>
+      </div>
+
+      <div class="inc-layout">
+        <div class="inc-list" id="inc-list"></div>
+        <div class="inc-detail" id="inc-detail">
+          <div class="idp-hd" style="color:var(--text3);font-size:13px;font-weight:600">Select an incident</div>
+          <div class="empty">Click any incident to view its details, event timeline, and resolution actions.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: ANALYTICS ══ -->
+    <div class="page" id="page-analytics">
+      <div class="stat-grid sg4" style="margin-bottom:16px">
+        <div class="stat-card" style="--accent:var(--blue)">
+          <div class="stat-label">Avg Uptime (30d)</div>
+          <div class="stat-value" style="color:var(--blue)">97.3<span style="font-size:14px">%</span></div>
+          <div class="stat-change up">↑ +0.4% vs last month</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--purple-l)">
+          <div class="stat-label">Total Traffic (30d)</div>
+          <div class="stat-value" style="color:var(--purple-l)">24.7<span style="font-size:14px"> TB</span></div>
+          <div class="stat-change up">↑ +12% vs last month</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--green)">
+          <div class="stat-label">Incidents Resolved</div>
+          <div class="stat-value up">142</div>
+          <div class="stat-change neu">Avg 18min MTTR</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--yellow)">
+          <div class="stat-label">Peak Latency</div>
+          <div class="stat-value" style="color:var(--yellow)">184<span style="font-size:14px"> ms</span></div>
+          <div class="stat-change down">BLR region spike</div>
+        </div>
+      </div>
+
+      <div class="ana-grid">
+        <div class="card" style="grid-column:span 2">
+          <div class="card-hd">
+            <div class="card-title">Network Traffic — Last 30 Days</div>
+            <div class="card-actions">
+              <div class="period-btns">
+                <button class="period-btn" onclick="setPeriod(this,'7d')">7d</button>
+                <button class="period-btn active" onclick="setPeriod(this,'30d')">30d</button>
+                <button class="period-btn" onclick="setPeriod(this,'90d')">90d</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-body"><canvas class="chart-cv" id="cv-traffic" height="150"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Latency by Region</div><div class="card-actions"><span class="tag tag-blue">7d avg</span></div></div>
+          <div class="chart-body"><canvas class="chart-cv" id="cv-latency" height="175"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Node Status Distribution</div><div class="card-actions"><span class="tag tag-gray">Current</span></div></div>
+          <div class="chart-body" style="display:flex;align-items:center;gap:20px">
+            <canvas id="cv-donut" width="155" height="155" style="width:155px;height:155px;flex-shrink:0"></canvas>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 2">
+          <div class="card-hd"><div class="card-title">Brand Performance Ranking</div><div class="card-sub">30-day avg uptime</div><div class="card-actions"><span class="tag tag-purple">10 brands</span></div></div>
+          <div id="perf-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Incidents Over Time</div><div class="card-actions"><span class="tag tag-gray">30d</span></div></div>
+          <div class="chart-body"><canvas class="chart-cv" id="cv-inc" height="150"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Bandwidth by Brand</div><div class="card-actions"><span class="tag tag-gray">This month</span></div></div>
+          <div class="chart-body"><canvas class="chart-cv" id="cv-bw" height="150"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: SETTINGS ══ -->
+    <div class="page" id="page-settings">
+      <div style="margin-bottom:18px">
+        <div style="font-size:22px;font-weight:800;letter-spacing:-0.5px">Settings</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:3px">Manage thresholds, users, notifications, and API configuration</div>
+      </div>
+      <div class="settings-layout">
+        <div class="settings-nav">
+          <div class="sn-item active" onclick="setSettingsTab('general',this)">General</div>
+          <div class="sn-item" onclick="setSettingsTab('alerts',this)">Alert Thresholds</div>
+          <div class="sn-item" onclick="setSettingsTab('notifications',this)">Notifications</div>
+          <div class="sn-item" onclick="setSettingsTab('users',this)">User Management</div>
+          <div class="sn-item" onclick="setSettingsTab('api',this)">API Keys</div>
+          <div class="sn-item" onclick="setSettingsTab('integrations',this)">Integrations</div>
+        </div>
+        <div>
+          <!-- GENERAL -->
+          <div class="sp active" id="sp-general">
+            <div class="settings-card">
+              <div class="sc-hd"><div class="sc-title">System Configuration</div><div class="sc-sub">Core monitoring settings</div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Organization Name</div><div class="sc-desc">Displayed in reports and alerts</div></div><input class="threshold-inp" style="width:190px" value="Purple Martini Tech"></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Telemetry Refresh Rate</div><div class="sc-desc">How often live data updates (seconds)</div></div><input class="threshold-inp" value="30" type="number"></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Data Retention</div><div class="sc-desc">How long telemetry history is stored</div></div><select class="f-select" style="width:130px"><option>90 days</option><option>180 days</option><option>365 days</option></select></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Timezone</div><div class="sc-desc">Dashboard display timezone</div></div><select class="f-select" style="width:170px"><option>UTC</option><option>Asia/Kolkata (IST)</option><option>Asia/Dubai (GST)</option><option>Europe/London (GMT)</option></select></div>
+            </div>
+            <div class="settings-card">
+              <div class="sc-hd"><div class="sc-title">Display Preferences</div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Auto-refresh Dashboard</div><div class="sc-desc">Update metrics every 30s automatically</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Show Map Animations</div><div class="sc-desc">Data packet animations on network map</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Compact Table View</div><div class="sc-desc">Reduce row padding in store directory</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+            </div>
+          </div>
+          <!-- ALERTS -->
+          <div class="sp" id="sp-alerts">
+            <div class="settings-card">
+              <div class="sc-hd"><div class="sc-title">Alert Thresholds</div><div class="sc-sub">Define when alerts are triggered automatically</div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Latency — Warning</div><div class="sc-desc">Yellow alert above this (ms)</div></div><input class="threshold-inp" value="80" type="number"><span class="text-sm text-muted" style="margin-left:5px">ms</span></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Latency — Critical</div><div class="sc-desc">Red alert above this (ms)</div></div><input class="threshold-inp" value="150" type="number"><span class="text-sm text-muted" style="margin-left:5px">ms</span></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Bandwidth — High Load</div><div class="sc-desc">Mark store HIGH LOAD above this %</div></div><input class="threshold-inp" value="75" type="number"><span class="text-sm text-muted" style="margin-left:5px">%</span></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Packet Loss — Warning</div><div class="sc-desc">Alert when packet loss exceeds this %</div></div><input class="threshold-inp" value="2" type="number"><span class="text-sm text-muted" style="margin-left:5px">%</span></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Offline Grace Period</div><div class="sc-desc">Seconds before node is marked offline</div></div><input class="threshold-inp" value="45" type="number"><span class="text-sm text-muted" style="margin-left:5px">s</span></div>
+            </div>
+            <div style="display:flex;gap:8px"><button class="btn btn-primary" onclick="showToast('Thresholds saved','ok')">Save Thresholds</button><button class="btn btn-secondary">Reset to Defaults</button></div>
+          </div>
+          <!-- NOTIFICATIONS -->
+          <div class="sp" id="sp-notifications">
+            <div class="settings-card">
+              <div class="sc-hd"><div class="sc-title">Notification Channels</div><div class="sc-sub">Choose how and where you receive alerts</div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Email Alerts</div><div class="sc-desc">Critical alerts to ops@purplemartinitech.com</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Slack Integration</div><div class="sc-desc">Post to #network-alerts channel</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">SMS Alerts</div><div class="sc-desc">Critical-only SMS to on-call engineer</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">PagerDuty</div><div class="sc-desc">Escalate P1/P2 incidents to PagerDuty</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">In-app Notifications</div><div class="sc-desc">Toast alerts within the dashboard</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+            </div>
+          </div>
+          <!-- USERS -->
+          <div class="sp" id="sp-users">
+            <div class="settings-card">
+              <div class="sc-hd" style="display:flex;align-items:center">
+                <div><div class="sc-title">User Management</div><div class="sc-sub">6 active users</div></div>
+                <button class="btn btn-primary" style="margin-left:auto;font-size:11px" onclick="showToast('Invite sent','ok')">+ Invite User</button>
+              </div>
+              <div id="user-list"></div>
+            </div>
+          </div>
+          <!-- API -->
+          <div class="sp" id="sp-api">
+            <div class="settings-card">
+              <div class="sc-hd"><div class="sc-title">API Keys</div><div class="sc-sub">Integrate Purple Martini Tech NOC with external tools</div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Production API Key</div><div class="sc-desc">Read/write — last used 4 min ago</div></div><div style="display:flex;gap:7px;align-items:center"><span class="mono" style="color:var(--text3)">pmt_prod_••••4f2a</span><button class="btn-icon" onclick="showToast('Copied to clipboard','ok')">⎘</button></div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Read-only Key</div><div class="sc-desc">Used by Grafana export</div></div><div style="display:flex;gap:7px;align-items:center"><span class="mono" style="color:var(--text3)">pmt_ro_••••9c17</span><button class="btn-icon" onclick="showToast('Copied to clipboard','ok')">⎘</button></div></div>
+              <div class="sc-row"><div class="sc-info"><div class="sc-label">Webhook Endpoint</div><div class="sc-desc">POST alerts to external services</div></div><input class="threshold-inp" style="width:250px" value="https://hooks.pmt.io/alerts"></div>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('New API key generated','ok')">Generate New Key</button>
+          </div>
+          <!-- INTEGRATIONS -->
+          <div class="sp" id="sp-integrations">
+            <div class="settings-card">
+              <div class="sc-hd"><div class="sc-title">Integrations</div><div class="sc-sub">Connect with your existing toolstack</div></div>
+              <div id="int-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-area -->
+</div><!-- /app -->
+
+<div id="toasts"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DEMO DATA
+// ═══════════════════════════════════════════════════
+const BRANDS = [
+  {id:'EC',name:'EcoClean',    c:'#4ade80',bg:'rgba(74,222,128,0.12)'},
+  {id:'FF',name:'FreshFold',   c:'#38bdf8',bg:'rgba(56,189,248,0.12)'},
+  {id:'UL',name:'UrbanLaundry',c:'#a78bfa',bg:'rgba(167,139,250,0.12)'},
+  {id:'QD',name:'QuickDry',    c:'#fbbf24',bg:'rgba(251,191,36,0.12)'},
+  {id:'SW',name:'SparkleWash', c:'#fb923c',bg:'rgba(251,146,60,0.12)'},
+  {id:'CW',name:'CleanWave',   c:'#2dd4bf',bg:'rgba(45,212,191,0.12)'},
+  {id:'RD',name:'RoyalDry',    c:'#f472b6',bg:'rgba(244,114,182,0.12)'},
+  {id:'LH',name:'LaundryHub',  c:'#a3e635',bg:'rgba(163,230,53,0.12)'},
+  {id:'EW',name:'ExpressWash', c:'#f87171',bg:'rgba(248,113,113,0.12)'},
+  {id:'PC',name:'PrimeClean',  c:'#818cf8',bg:'rgba(129,140,248,0.12)'},
+];
+const CITIES = ['BOM','DEL','BLR','DXB','SIN','LHR'];
+const CITY_NAMES = {BOM:'Mumbai',DEL:'Delhi',BLR:'Bangalore',DXB:'Dubai',SIN:'Singapore',LHR:'London'};
+const NODE_POS = {BOM:{x:.63,y:.52},DEL:{x:.60,y:.37},BLR:{x:.63,y:.58},DXB:{x:.54,y:.44},SIN:{x:.76,y:.62},LHR:{x:.41,y:.27}};
+const CONN=[['BOM','DEL'],['BOM','BLR'],['BOM','DXB'],['DXB','LHR'],['DXB','SIN'],['BLR','SIN'],['DEL','LHR'],['BOM','SIN'],['DEL','DXB']];
+
+let STORES=[], incCounter=1041;
+let cityLat={BOM:22,DEL:35,BLR:48,DXB:31,SIN:19,LHR:28};
+let T={active:52,offline:8,latency:23,traffic:847};
+let dirSort={key:'id',asc:true};
+let mapPackets=[], mapCV, mapCX;
+
+function genStores(){
+  STORES=[];
+  const statPool=['ONLINE','ONLINE','ONLINE','ONLINE','HIGH LOAD','HIGH LOAD','OFFLINE','MAINTENANCE'];
+  BRANDS.forEach(b=>{
+    CITIES.forEach(c=>{
+      STORES.push({
+        id:`${c}-${b.id}-01`, brand:b.id, brandName:b.name, brandColor:b.c, brandBg:b.bg,
+        city:c, cityName:CITY_NAMES[c],
+        status:statPool[Math.floor(Math.random()*statPool.length)],
+        latency:Math.floor(Math.random()*80)+8,
+        bw:Math.floor(Math.random()*85)+10,
+        devices:Math.floor(Math.random()*50)+5,
+        uptime:+(96+Math.random()*3.9).toFixed(2),
+        ip:`10.${rnd(255)}.${rnd(255)}.${rnd(255)}`,
+        version:`v${2+rnd(2)}.${rnd(10)}.${rnd(9)}`,
+      });
+    });
+  });
+}
+function rnd(n){return Math.floor(Math.random()*n);}
+
+const INCIDENTS=[
+  {id:'INC-1041',title:'Node offline — DEL-FF-01',severity:'Critical',status:'Open',brand:'FreshFold',node:'DEL-FF-01',city:'Delhi',opened:'2025-03-04 08:12',assignee:'Rohan M.',desc:'Node has been unreachable for 23 minutes. Heartbeat timeout. Auto-failover did not trigger.',timeline:[{e:'Node went offline',ts:'08:12'},{e:'Auto-alert sent to ops team',ts:'08:13'},{e:'Rohan M. assigned',ts:'08:17'},{e:'Remote restart attempted — failed',ts:'08:22'}]},
+  {id:'INC-1040',title:'Traffic spike — BOM-EC-01',severity:'Critical',status:'Investigating',brand:'EcoClean',node:'BOM-EC-01',city:'Mumbai',opened:'2025-03-04 07:55',assignee:'Priya K.',desc:'Bandwidth peaked at 98%. DDoS-like traffic pattern detected from 3 external IPs.',timeline:[{e:'Traffic spike detected (98% BW)',ts:'07:55'},{e:'Alert triggered',ts:'07:56'},{e:'Priya K. begins investigation',ts:'08:05'},{e:'Source IPs identified',ts:'08:19'}]},
+  {id:'INC-1039',title:'Elevated latency — SIN-CW-01',severity:'High',status:'Investigating',brand:'CleanWave',node:'SIN-CW-01',city:'Singapore',opened:'2025-03-04 06:30',assignee:'Wei L.',desc:'Latency elevated to 184ms for 40+ minutes. Packet loss 3.2%. Likely upstream ISP issue.',timeline:[{e:'Latency crossed 150ms threshold',ts:'06:30'},{e:'Alert: packet loss 3.2%',ts:'06:38'},{e:'ISP ticket raised',ts:'06:50'}]},
+  {id:'INC-1038',title:'TLS cert expiry — LHR-PC-01',severity:'High',status:'Open',brand:'PrimeClean',node:'LHR-PC-01',city:'London',opened:'2025-03-04 05:00',assignee:'Sarah T.',desc:'TLS certificate expires in 3 days. Auto-renewal failed. Manual renewal required urgently.',timeline:[{e:'Expiry warning triggered (3 days)',ts:'05:00'},{e:'Assigned to Sarah T.',ts:'05:10'},{e:'Auto-renewal attempted — failed',ts:'05:15'}]},
+  {id:'INC-1037',title:'Bandwidth exceeded — BLR-SW-01',severity:'High',status:'Open',brand:'SparkleWash',node:'BLR-SW-01',city:'Bangalore',opened:'2025-03-04 04:22',assignee:'Amit S.',desc:'Bandwidth consistently above 90% for 2 hours during peak. Possible hardware bottleneck.',timeline:[{e:'BW threshold exceeded (90%)',ts:'04:22'},{e:'Alert sent to Amit S.',ts:'04:23'}]},
+  {id:'INC-1036',title:'Load balancer timeout — DXB-RD-01',severity:'Medium',status:'Investigating',brand:'RoyalDry',node:'DXB-RD-01',city:'Dubai',opened:'2025-03-04 03:10',assignee:'Unassigned',desc:'Load balancer timing out intermittently. Affects 3 downstream devices.',timeline:[{e:'Timeout errors logged',ts:'03:10'},{e:'Alert raised',ts:'03:12'}]},
+  {id:'INC-1035',title:'Firmware update — BOM-LH-01',severity:'Medium',status:'Open',brand:'LaundryHub',node:'BOM-LH-01',city:'Mumbai',opened:'2025-03-04 01:00',assignee:'Rohan M.',desc:'Firmware 2.1.4 available. Current v2.0.9 has known memory leak affecting uptime.',timeline:[{e:'Firmware update flagged',ts:'01:00'},{e:'Scheduled maintenance window set',ts:'01:05'}]},
+];
+
+const USERS=[
+  {name:'Admin User',email:'admin@purplemartinitech.com',role:'Owner',color:'#7c3aed'},
+  {name:'Rohan Mehta',email:'rohan@purplemartinitech.com',role:'Engineer',color:'#2563eb'},
+  {name:'Priya Kapoor',email:'priya@purplemartinitech.com',role:'Engineer',color:'#059669'},
+  {name:'Wei Lin',email:'wei@purplemartinitech.com',role:'Analyst',color:'#d97706'},
+  {name:'Sarah Thomas',email:'sarah@purplemartinitech.com',role:'Engineer',color:'#dc2626'},
+  {name:'Amit Shah',email:'amit@purplemartinitech.com',role:'Viewer',color:'#7c3aed'},
+];
+
+const INTEGRATIONS=[
+  {name:'Slack',desc:'Post to #network-alerts',icon:'💬',on:true},
+  {name:'PagerDuty',desc:'Escalate P1/P2 incidents',icon:'🔔',on:false},
+  {name:'Grafana',desc:'Export telemetry to dashboards',icon:'📊',on:true},
+  {name:'Datadog',desc:'APM and infra monitoring',icon:'🐶',on:false},
+  {name:'Jira',desc:'Auto-create tickets for incidents',icon:'📋',on:false},
+  {name:'Opsgenie',desc:'On-call scheduling',icon:'🚨',on:false},
+];
+
+const BOOT_LINES=[
+  {t:'Connecting to Purple Martini Tech NOC…',k:''},
+  {t:'Loading telemetry streams: 6 regions…',k:'info'},
+  {t:'Network topology engine initialized',k:''},
+  {t:'Incident database synced: 142 events',k:'info'},
+  {t:'All systems nominal. Welcome back.',k:'dim'},
+];
+
+const TERM_MSGS=[
+  {t:'System initialized — pmt-noc v3.0.0',k:'sys'},
+  {t:'Heartbeat check: BOM-EC-01 — OK',k:''},
+  {t:'Heartbeat check: DEL-FF-01 — TIMEOUT',k:'err'},
+  {t:'Auto-alert: DEL-FF-01 offline',k:'err'},
+  {t:'Incident INC-1041 auto-created',k:'warn'},
+  {t:'Traffic spike: BOM-EC-01 BW=98%',k:'warn'},
+  {t:'Load balancer: SIN region rebalancing',k:'info'},
+  {t:'BLR-SW-01 bandwidth at 91%',k:'warn'},
+  {t:'DXB-CW-01 latency: 31ms — nominal',k:''},
+  {t:'TLS cert expiry warning: LHR-PC-01',k:'warn'},
+  {t:'Packet loss 3.2% detected: SIN-CW-01',k:'warn'},
+  {t:'Firewall ruleset pushed to all nodes',k:'info'},
+  {t:'Region SIN: all nodes stable',k:''},
+  {t:'LHR-RD-01 uptime: 99.8% excellent',k:''},
+  {t:'Auto-scaling: DXB region peak traffic',k:'info'},
+  {t:'Backup telemetry path active: DEL',k:'info'},
+  {t:'Node firmware check: 3 nodes outdated',k:'warn'},
+  {t:'BOM-LH-01 maintenance window queued',k:'info'},
+];
+const ALERT_POOL=[
+  {t:'NODE OFFLINE — DEL-FF-01',k:'crit'},
+  {t:'HIGH TRAFFIC — BOM-EC-01 (98%)',k:'warn'},
+  {t:'LATENCY SPIKE — SIN-CW-01 (184ms)',k:'warn'},
+  {t:'NODE RESTORED — BOM-QD-01',k:'ok'},
+  {t:'CERT EXPIRY — LHR-PC-01 (3 days)',k:'warn'},
+  {t:'PACKET LOSS — DXB-RD-01 (3.2%)',k:'crit'},
+  {t:'FIRMWARE AVAILABLE — 3 nodes',k:'info'},
+  {t:'NODE RESTORED — DEL-CW-01',k:'ok'},
+];
+let termIdx=0, bootDone=false;
+
+// ═══════════════════════════════════════════════════
+// LOCKDOWN — right-click, text selection, devtools
+// ═══════════════════════════════════════════════════
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('selectstart', e => e.preventDefault());
+document.addEventListener('dragstart',   e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  const k = e.key, ctrl = e.ctrlKey || e.metaKey, shift = e.shiftKey;
+  if (k === 'F12') { e.preventDefault(); return false; }
+  if (ctrl && (k==='u'||k==='U'||k==='s'||k==='S')) { e.preventDefault(); return false; }
+  if (ctrl && shift && (k==='I'||k==='i'||k==='J'||k==='j'||k==='C'||k==='c')) { e.preventDefault(); return false; }
+});
+
+// ═══════════════════════════════════════════════════
+// BEEP SOUND — Web Audio API, every 5s on login screen
+// ═══════════════════════════════════════════════════
+let beepACtx = null;
+let beepInterval = null;
+let beepEnabled = false;
+
+function initBeep() {
+  try { beepACtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+}
+
+function playBeep() {
+  if (!beepACtx || !beepEnabled) return;
+  if (beepACtx.state === 'suspended') { beepACtx.resume(); return; }
+  try {
+    const now = beepACtx.currentTime;
+    [[880, 0], [1100, 0.07]].forEach(([freq, delay]) => {
+      const osc  = beepACtx.createOscillator();
+      const gain = beepACtx.createGain();
+      osc.connect(gain);
+      gain.connect(beepACtx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, now + delay);
+      gain.gain.linearRampToValueAtTime(0.06, now + delay + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.13);
+      osc.start(now + delay);
+      osc.stop(now + delay + 0.15);
+    });
+  } catch(e) {}
+}
+
+function startBeep() {
+  beepEnabled = true;
+  initBeep();
+  const resume = () => {
+    if (beepACtx && beepACtx.state === 'suspended') beepACtx.resume();
+  };
+  document.addEventListener('click',   resume, { once: true });
+  document.addEventListener('keydown', resume, { once: true });
+  beepInterval = setInterval(playBeep, 5000);
+}
+
+function stopBeep() {
+  beepEnabled = false;
+  if (beepInterval) { clearInterval(beepInterval); beepInterval = null; }
+}
+
+// ═══════════════════════════════════════════════════
+// LOGIN CANVAS BACKGROUND ANIMATION
+// ═══════════════════════════════════════════════════
+let loginCV = null, loginCX = null, loginAnimId = null;
+let loginNodes = [], loginDots = [], loginTextItems = [];
+
+function initLoginCanvas() {
+  loginCV = document.getElementById('login-canvas');
+  if (!loginCV) return;
+  loginCX = loginCV.getContext('2d');
+
+  const resizeLC = () => {
+    const ls = document.getElementById('login-screen');
+    loginCV.width  = ls ? ls.offsetWidth  : window.innerWidth;
+    loginCV.height = ls ? ls.offsetHeight : window.innerHeight;
+    buildLoginScene();
+  };
+  resizeLC();
+  window.addEventListener('resize', resizeLC);
+  loginAnimId = requestAnimationFrame(drawLoginBg);
+}
+
+function buildLoginScene() {
+  const W = loginCV.width, H = loginCV.height;
+
+  // Network nodes — avoid centre (login box area)
+  loginNodes = [];
+  for (let i = 0; i < 20; i++) {
+    let x, y;
+    do {
+      x = Math.random() * W;
+      y = Math.random() * H;
+    } while (Math.abs(x - W/2) < 240 && Math.abs(y - H/2) < 200);
+    loginNodes.push({
+      x, y,
+      r: 2 + Math.random() * 2.5,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      phase: Math.random() * Math.PI * 2,
+      color: ['#7c3aed','#38bdf8','#2dd4bf','#a78bfa'][i % 4],
+      label: ['BOM','DEL','BLR','DXB','SIN','LHR','NOC','API','FW','LB','VPN','CDN','DNS','GW','DB','NET'][i % 16],
+    });
+  }
+
+  // Flying data dots — keep these separate from text, no isText mixing
+  loginDots = [];
+  for (let i = 0; i < 40; i++) {
+    loginDots.push(spawnDot(W, H, true));
+  }
+
+  // Floating text labels — completely separate array
+  loginTextItems = [];
+}
+
+function spawnDot(W, H, randomStart) {
+  const edge = Math.floor(Math.random() * 4);
+  let x, y, vx, vy;
+  if (edge === 0)      { x = Math.random()*W; y = randomStart ? Math.random()*H : -4;  vx=(Math.random()-.5)*.7; vy=.4+Math.random()*.9; }
+  else if (edge === 1) { x = randomStart ? Math.random()*W : W+4; y = Math.random()*H; vx=-(0.4+Math.random()*.9); vy=(Math.random()-.5)*.7; }
+  else if (edge === 2) { x = Math.random()*W; y = randomStart ? Math.random()*H : H+4; vx=(Math.random()-.5)*.7; vy=-(0.4+Math.random()*.9); }
+  else                 { x = randomStart ? Math.random()*W : -4;  y = Math.random()*H; vx=0.4+Math.random()*.9;  vy=(Math.random()-.5)*.7; }
+  return {
+    x, y, vx, vy,
+    life: randomStart ? Math.random() : 1,
+    decay: 0.0015 + Math.random() * 0.002,
+    size: 1 + Math.random() * 1.8,
+    colBase: ['rgba(124,58,237,','rgba(56,189,248,','rgba(45,212,191,','rgba(167,139,250,'][Math.floor(Math.random()*4)],
+    trail: [],
+  };
+}
+
+function drawLoginBg() {
+  if (!loginCV || !loginCX) return;
+  loginAnimId = requestAnimationFrame(drawLoginBg);
+  const W = loginCV.width, H = loginCV.height;
+  const ctx = loginCX;
+  const t = Date.now() / 1000;
+
+  // Fade with dark overlay (creates motion trail effect)
+  ctx.fillStyle = 'rgba(8,6,18,0.2)';
+  ctx.fillRect(0, 0, W, H);
+
+  // ── Hex grid shimmer ──
+  ctx.save();
+  const hs = 36, hw = hs * 1.732, hh = hs * 2;
+  const hcols = Math.ceil(W / hw) + 2, hrows = Math.ceil(H / (hh * 0.75)) + 2;
+  for (let row = -1; row < hrows; row++) {
+    for (let col = -1; col < hcols; col++) {
+      const hcx = col * hw + (row % 2 === 0 ? 0 : hw / 2);
+      const hcy = row * hh * 0.75;
+      const wave = Math.sin(t * 0.6 + col * 0.35 + row * 0.55) * 0.5 + 0.5;
+      ctx.beginPath();
+      for (let s = 0; s < 6; s++) {
+        const ang = (s * Math.PI) / 3 - Math.PI / 6;
+        const px = hcx + hs * Math.cos(ang), py = hcy + hs * Math.sin(ang);
+        s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = `rgba(124,58,237,${0.015 + wave * 0.025})`;
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // ── Node connections (dashed lines between nearby nodes) ──
+  ctx.save();
+  ctx.setLineDash([3, 7]);
+  for (let i = 0; i < loginNodes.length; i++) {
+    for (let j = i + 1; j < loginNodes.length; j++) {
+      const a = loginNodes[i], b = loginNodes[j];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 200) {
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `rgba(124,58,237,${(1 - d/200) * 0.1})`;
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // ── Nodes ──
+  loginNodes.forEach(n => {
+    n.x += n.vx; n.y += n.vy;
+    if (n.x < -20) n.x = W + 20;
+    if (n.x > W + 20) n.x = -20;
+    if (n.y < -20) n.y = H + 20;
+    if (n.y > H + 20) n.y = -20;
+    n.phase += 0.022;
+    const ps = n.r + Math.sin(n.phase) * 3;
+
+    // Glow ring
+    const rg = ctx.createRadialGradient(n.x, n.y, ps, n.x, n.y, ps + 10);
+    rg.addColorStop(0, n.color + '18');
+    rg.addColorStop(1, 'transparent');
+    ctx.beginPath(); ctx.arc(n.x, n.y, ps + 10, 0, Math.PI*2);
+    ctx.fillStyle = rg; ctx.fill();
+
+    // Core
+    ctx.beginPath(); ctx.arc(n.x, n.y, ps, 0, Math.PI*2);
+    ctx.fillStyle = n.color;
+    ctx.shadowColor = n.color; ctx.shadowBlur = 8;
+    ctx.fill(); ctx.shadowBlur = 0;
+
+    // Label
+    ctx.fillStyle = 'rgba(167,139,250,0.5)';
+    ctx.font = "bold 7px 'JetBrains Mono'";
+    ctx.textAlign = 'center';
+    ctx.fillText(n.label, n.x, n.y - ps - 4);
+  });
+
+  // ── Flying data dots ──
+  for (let i = loginDots.length - 1; i >= 0; i--) {
+    const p = loginDots[i];
+    // Record trail
+    p.trail.push({ x: p.x, y: p.y });
+    if (p.trail.length > 10) p.trail.shift();
+    p.x += p.vx; p.y += p.vy;
+    p.life -= p.decay;
+
+    // Respawn when dead or off screen
+    if (p.life <= 0 || p.x < -30 || p.x > W+30 || p.y < -30 || p.y > H+30) {
+      loginDots[i] = spawnDot(W, H, false);
+      continue;
+    }
+
+    // Draw trail
+    if (p.trail.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(p.trail[0].x, p.trail[0].y);
+      for (let ti = 1; ti < p.trail.length; ti++) {
+        ctx.lineTo(p.trail[ti].x, p.trail[ti].y);
+      }
+      ctx.strokeStyle = p.colBase + (p.life * 0.3) + ')';
+      ctx.lineWidth = p.size * 0.5;
+      ctx.stroke();
+    }
+
+    // Draw dot
+    const dotR = Math.max(0.1, p.size);
+    ctx.beginPath(); ctx.arc(p.x, p.y, dotR, 0, Math.PI*2);
+    ctx.fillStyle = p.colBase + (p.life * 0.85) + ')';
+    ctx.shadowColor = p.colBase + '1)';
+    ctx.shadowBlur = 5;
+    ctx.fill(); ctx.shadowBlur = 0;
+  }
+
+  // ── Floating text labels (completely separate from dots) ──
+  // Spawn new text label every ~0.5s using time-based gating
+  const tSlot = Math.floor(t * 2);
+  if (loginTextItems.length === 0 || loginTextItems._lastSlot !== tSlot) {
+    loginTextItems._lastSlot = tSlot;
+    if (Math.random() > 0.4) {
+      loginTextItems.push({
+        x: 30 + Math.random() * (W - 60),
+        y: 30 + Math.random() * (H - 60),
+        vy: -0.35 - Math.random() * 0.35,
+        life: 1,
+        decay: 0.007,
+        word: ['PKT','SYN','ACK','RST','200','304','↑TX','↓RX','OK','TLS','SSH','GRE','BGP','NAT'][Math.floor(Math.random()*14)],
+        col: ['rgba(124,58,237,','rgba(56,189,248,','rgba(45,212,191,'][Math.floor(Math.random()*3)],
+      });
+    }
+  }
+
+  for (let i = loginTextItems.length - 1; i >= 0; i--) {
+    const tx = loginTextItems[i];
+    tx.y += tx.vy;
+    tx.life -= tx.decay;
+    if (tx.life <= 0) { loginTextItems.splice(i, 1); continue; }
+    ctx.fillStyle = tx.col + (tx.life * 0.3) + ')';
+    ctx.font = "bold 9px 'JetBrains Mono'";
+    ctx.textAlign = 'left';
+    ctx.fillText(tx.word, tx.x, tx.y);
+  }
+
+  // ── Scanline sweep ──
+  const sy = (t * 55) % (H + 10) - 5;
+  const sg = ctx.createLinearGradient(0, sy - 3, 0, sy + 3);
+  sg.addColorStop(0, 'transparent');
+  sg.addColorStop(0.5, 'rgba(124,58,237,0.05)');
+  sg.addColorStop(1, 'transparent');
+  ctx.fillStyle = sg;
+  ctx.fillRect(0, sy - 3, W, 6);
+}
+
+function stopLoginCanvas() {
+  if (loginAnimId) { cancelAnimationFrame(loginAnimId); loginAnimId = null; }
+  if (loginCX && loginCV) loginCX.clearRect(0, 0, loginCV.width, loginCV.height);
+}
+
+// ═══════════════════════════════════════════════════
+// LOGIN BOOT + INIT
+// ═══════════════════════════════════════════════════
+window.onload = () => {
+  initLoginCanvas();
+  startBeep();
+  const log = document.getElementById('boot-log');
+  BOOT_LINES.forEach((l, i) => {
+    setTimeout(() => {
+      const s = document.createElement('span');
+      s.textContent = '› ' + l.t;
+      s.className = l.k;
+      log.appendChild(s);
+      log.scrollTop = 9999;
+      if (i === BOOT_LINES.length - 1) bootDone = true;
+    }, i * 380);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+};
+
+function doLogin(){
+  if(!bootDone){document.getElementById('l-err').textContent='System initializing…';return;}
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value;
+  if(u==='admin'&&p==='admin123'){
+    stopBeep();
+    stopLoginCanvas();
+    const ls=document.getElementById('login-screen');
+    ls.style.transition='opacity 0.4s';ls.style.opacity='0';
+    setTimeout(()=>{
+      ls.style.display='none';
+      document.getElementById('app').classList.add('visible');
+      initApp();
+    },400);
+  }else{
+    document.getElementById('l-err').textContent='Invalid credentials. Try admin / admin123';
+    document.getElementById('l-pass').value='';
+  }
+}
+function doLogout(){location.reload();}
+
+
+// ═══════════════════════════════════════════════════
+// APP INIT
+// ═══════════════════════════════════════════════════
+function initApp(){
+  genStores();
+  initLiveStreams();
+  startClock();
+  buildSidebar();
+  renderOverview();
+  renderDirectory();
+  renderIncidents();
+  renderSettings();
+  startTelemetry();
+  startTerminal();
+  startAlerts();
+  // Start live chart RAF loop immediately — runs in background on all pages
+  liveChartsRunning = true;
+  requestAnimationFrame(liveChartLoop);
+  // Show welcome popup after a short delay
+  setTimeout(showWelcome, 700);
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+function nav(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const names={overview:'Overview',directory:'Store Directory',incidents:'Incidents',analytics:'Analytics',settings:'Settings'};
+  document.getElementById('tb-cur').textContent=names[page]||page;
+  if(page==='analytics')setTimeout(drawAllCharts,60);
+  // Reset directory to brand grid level whenever navigating to it from sidebar
+  if(page==='directory'){
+    dirState.level='brands';
+    dirState.brand=null;
+    dirState.store=null;
+    showDirLevel('brands');
+    renderBrandGrid();
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════════
+function startClock(){
+  const tick=()=>{
+    const n=new Date();
+    document.getElementById('tb-clock').textContent=n.toUTCString().slice(17,25)+' UTC';
+  };
+  tick();setInterval(tick,1000);
+}
+
+// ═══════════════════════════════════════════════════
+// SIDEBAR REGIONS
+// ═══════════════════════════════════════════════════
+function buildSidebar(){
+  const el=document.getElementById('region-sidebar');
+  el.innerHTML='';
+  CITIES.forEach(code=>{
+    const div=document.createElement('div');
+    div.className='region-item';
+    div.id='rsb-'+code;
+    div.onclick=()=>{
+      // Navigate to directory page showing all brands, then filter to this city
+      nav('directory',document.querySelectorAll('.nav-item')[1]);
+      // Open the city view: show a special city-first view — all stores in this city across all brands
+      setTimeout(()=>openCityView(code),60);
+    };
+    div.innerHTML=`<span class="region-dot" style="background:var(--green)"></span>${CITY_NAMES[code]}<span class="region-code">${code}</span>`;
+    el.appendChild(div);
+  });
+}
+
+// Open all stores in a city across all brands (sidebar shortcut)
+function openCityView(cityCode){
+  dirState.level='city';
+  dirState.brand={id:'__city__',name:CITY_NAMES[cityCode]};
+  const tb=document.getElementById('tb-cur');
+  if(tb)tb.textContent=CITY_NAMES[cityCode]+' — All Stores';
+  const hero=document.getElementById('dir-brand-hero');
+  if(hero) hero.innerHTML=`
+    <div style="width:40px;height:40px;border-radius:10px;background:rgba(56,189,248,0.12);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800">${cityCode}</div>
+    <div>
+      <div style="font-size:18px;font-weight:800">${CITY_NAMES[cityCode]}</div>
+      <div style="font-size:11px;color:var(--text3)">10 stores across all brands</div>
+    </div>`;
+  const grid=document.getElementById('city-store-grid'); if(!grid)return;
+  grid.innerHTML='';
+  // Override back button for city view
+  const backBtn=document.querySelector('#dir-level-city button');
+  // Show all stores in this city
+  STORES.filter(s=>s.city===cityCode).forEach(s=>grid.appendChild(makeCityStoreCard(s)));
+  showDirLevel('city');
+}
+
+function startTelemetry(){
+  setInterval(()=>{
+    T.active=Math.min(58,Math.max(44,T.active+(Math.random()>.5?1:-1)));
+    T.offline=60-T.active;
+    T.latency=Math.max(8,T.latency+Math.floor(Math.random()*8-3));
+    T.traffic=+(T.traffic+(Math.random()*1.4-0.2)).toFixed(1);
+    setHTML('ov-active',T.active);
+    setHTML('ov-offline',T.offline);
+    setHTML('ov-latency',T.latency+'<span style="font-size:15px;font-weight:500"> ms</span>');
+    setHTML('ov-traffic',T.traffic+'<span style="font-size:15px;font-weight:500"> GB</span>');
+    setHTML('nb-active',T.active);
+    setHTML('map-badge',T.active+' Online');
+    const lc=document.getElementById('ov-lat-chg');
+    if(lc){lc.textContent=T.latency<30?'Nominal':T.latency<60?'⚠ Elevated':'↑ High';lc.className='stat-change '+(T.latency<30?'neu':T.latency<60?'up':'down');}
+    CITIES.forEach(c=>{
+      cityLat[c]=Math.max(6,cityLat[c]+Math.floor(Math.random()*10-4));
+      updateRegRow(c);
+    });
+    if(Math.random()>.55){
+      const s=STORES[Math.floor(Math.random()*STORES.length)];
+      const opts=['ONLINE','ONLINE','ONLINE','HIGH LOAD','OFFLINE'];
+      const ns=opts[Math.floor(Math.random()*opts.length)];
+      if(ns!==s.status){
+        s.status=ns;
+        if(ns==='OFFLINE'){addTerm('Node offline: '+s.id,'err');showToast('NODE OFFLINE — '+s.id,'crit');}
+        else if(ns==='HIGH LOAD'){addTerm('High load: '+s.id+' BW='+s.bw+'%','warn');}
+        filterDir();
+        updateDirCounts();
+      }
+    }
+  },3000);
+}
+function setHTML(id,html){const el=document.getElementById(id);if(el)el.innerHTML=html;}
+
+// ═══════════════════════════════════════════════════
+// OVERVIEW
+// ═══════════════════════════════════════════════════
+function renderOverview(){
+  renderRegionList();
+  renderBrandHealth();
+  initMap();
+}
+function renderRegionList(){
+  const el=document.getElementById('region-list');if(!el)return;
+  el.innerHTML='';
+  CITIES.forEach(code=>{
+    const lat=cityLat[code];
+    const color=lat<30?'var(--green)':lat<70?'var(--yellow)':'var(--red)';
+    const d=document.createElement('div');
+    d.className='reg-row';d.id='rr-'+code;
+    d.innerHTML=`<span class="reg-code">${code}</span><span class="reg-city">${CITY_NAMES[code]}</span><span class="reg-lat-val" id="rrlat-${code}" style="color:${color}">${lat}ms</span><div class="reg-bar"><div class="reg-bar-fill" id="rrbar-${code}" style="width:${Math.min(100,lat*.85)}%;background:${color}"></div></div>`;
+    el.appendChild(d);
+  });
+}
+function updateRegRow(code){
+  const lat=cityLat[code];
+  const color=lat<30?'var(--green)':lat<70?'var(--yellow)':'var(--red)';
+  const lv=document.getElementById('rrlat-'+code);
+  const bf=document.getElementById('rrbar-'+code);
+  if(lv){lv.textContent=lat+'ms';lv.style.color=color;}
+  if(bf){bf.style.width=Math.min(100,lat*.85)+'%';bf.style.background=color;}
+}
+function renderBrandHealth(){
+  const el=document.getElementById('brand-health');if(!el)return;
+  el.innerHTML='';
+  BRANDS.forEach(b=>{
+    const bs=STORES.filter(s=>s.brand===b.id);
+    const on=bs.filter(s=>s.status==='ONLINE').length;
+    const hi=bs.filter(s=>s.status==='HIGH LOAD').length;
+    const off=bs.filter(s=>s.status==='OFFLINE').length;
+    const up=+(96+Math.random()*3.8).toFixed(1);
+    const d=document.createElement('div');
+    d.className='bh-row';
+    d.innerHTML=`<div class="bh-badge" style="background:${b.bg};color:${b.c}">${b.id}</div><div class="bh-name">${b.name}</div><div class="bh-bars">${on?`<span class="tag tag-green" style="font-size:9px;padding:1px 5px">${on}</span>`:''} ${hi?`<span class="tag tag-yellow" style="font-size:9px;padding:1px 5px">${hi}</span>`:''} ${off?`<span class="tag tag-red" style="font-size:9px;padding:1px 5px">${off}</span>`:''}</div><div class="bh-uptime" style="color:${up>98?'var(--green)':up>95?'var(--yellow)':'var(--red)'}">${up}%</div>`;
+    el.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// CANVAS MAP
+// ═══════════════════════════════════════════════════
+function initMap(){
+  mapCV=document.getElementById('map-canvas');if(!mapCV)return;
+  mapCX=mapCV.getContext('2d');
+  const resize=()=>{mapCV.width=mapCV.parentElement.clientWidth;};
+  resize();window.addEventListener('resize',resize);
+  CONN.forEach(([a,b])=>{
+    mapPackets.push({from:a,to:b,prog:Math.random(),speed:.0025+Math.random()*.003,rev:Math.random()>.5});
+  });
+  drawMap();
+}
+function drawMap(){
+  if(!mapCV||!mapCX){requestAnimationFrame(drawMap);return;}
+  const W=mapCV.width,H=mapCV.height;
+  mapCX.clearRect(0,0,W,H);
+  drawCont(W,H);
+  CONN.forEach(([a,b])=>{
+    const pa=NODE_POS[a],pb=NODE_POS[b];
+    mapCX.beginPath();mapCX.strokeStyle='rgba(124,58,237,0.15)';mapCX.lineWidth=1;mapCX.setLineDash([4,6]);
+    mapCX.moveTo(pa.x*W,pa.y*H);mapCX.lineTo(pb.x*W,pb.y*H);mapCX.stroke();mapCX.setLineDash([]);
+  });
+  mapPackets.forEach(pk=>{
+    const pa=NODE_POS[pk.from],pb=NODE_POS[pk.to];
+    const t=pk.rev?1-pk.prog:pk.prog;
+    const x=pa.x*W+(pb.x*W-pa.x*W)*t,y=pa.y*H+(pb.y*H-pa.y*H)*t;
+    const g=mapCX.createRadialGradient(x,y,0,x,y,3.5);
+    g.addColorStop(0,'rgba(167,139,250,0.95)');g.addColorStop(1,'rgba(167,139,250,0)');
+    mapCX.beginPath();mapCX.fillStyle=g;mapCX.arc(x,y,3.5,0,Math.PI*2);mapCX.fill();
+    pk.prog+=pk.speed;if(pk.prog>1)pk.prog=0;
+  });
+  const t=Date.now()/1000;
+  Object.entries(NODE_POS).forEach(([code,pos])=>{
+    const x=pos.x*W,y=pos.y*H;
+    const pulse=8+Math.sin(t*1.8+pos.x*8)*3;
+    const pg=mapCX.createRadialGradient(x,y,0,x,y,pulse);
+    pg.addColorStop(0,'rgba(34,197,94,0.1)');pg.addColorStop(1,'rgba(34,197,94,0)');
+    mapCX.beginPath();mapCX.fillStyle=pg;mapCX.arc(x,y,pulse,0,Math.PI*2);mapCX.fill();
+    mapCX.beginPath();mapCX.strokeStyle='rgba(34,197,94,0.4)';mapCX.lineWidth=1;
+    mapCX.arc(x,y,6,0,Math.PI*2);mapCX.stroke();
+    const cg=mapCX.createRadialGradient(x,y,0,x,y,4);
+    cg.addColorStop(0,'#fff');cg.addColorStop(.5,'#4ade80');cg.addColorStop(1,'rgba(74,222,128,0)');
+    mapCX.beginPath();mapCX.fillStyle=cg;mapCX.arc(x,y,4,0,Math.PI*2);mapCX.fill();
+    mapCX.fillStyle='rgba(232,228,255,0.9)';mapCX.font="bold 10px 'JetBrains Mono'";mapCX.textAlign='center';
+    mapCX.fillText(code,x,y-11);
+  });
+  requestAnimationFrame(drawMap);
+}
+function drawCont(W,H){
+  mapCX.save();
+  mapCX.fillStyle='rgba(124,58,237,0.04)';mapCX.strokeStyle='rgba(99,87,200,0.07)';mapCX.lineWidth=1;
+  [[[ .37,.14],[.43,.11],[.53,.13],[.56,.22],[.53,.32],[.47,.36],[.44,.52],[.46,.67],[.43,.72],[.39,.67],[.37,.50],[.35,.38]],
+   [[.53,.13],[.66,.09],[.76,.14],[.87,.17],[.91,.26],[.88,.36],[.80,.42],[.74,.52],[.69,.57],[.63,.52],[.56,.44],[.53,.33]],
+   [[.09,.09],[.26,.07],[.33,.14],[.31,.26],[.28,.37],[.21,.43],[.17,.52],[.13,.46],[.09,.34]],
+   [[.21,.46],[.31,.43],[.33,.57],[.30,.70],[.24,.77],[.19,.72],[.17,.59]],
+   [[.78,.63],[.89,.61],[.93,.69],[.88,.76],[.79,.77],[.75,.70]]
+  ].forEach(pts=>{
+    mapCX.beginPath();mapCX.moveTo(pts[0][0]*W,pts[0][1]*H);
+    for(let i=1;i<pts.length;i++)mapCX.lineTo(pts[i][0]*W,pts[i][1]*H);
+    mapCX.closePath();mapCX.fill();mapCX.stroke();
+  });
+  mapCX.restore();
+}
+
+// ═══════════════════════════════════════════════════
+// TERMINAL
+// ═══════════════════════════════════════════════════
+function startTerminal(){
+  addTerm('PM Tech NOC v3.0.0 initialized','sys');
+  addTerm('Demo mode active — simulated telemetry','info');
+  setInterval(()=>{
+    const m=TERM_MSGS[termIdx%TERM_MSGS.length];termIdx++;
+    addTerm(m.t,m.k);
+  },2200+Math.random()*1000);
+}
+function addTerm(text,kind=''){
+  const el=document.getElementById('terminal');if(!el)return;
+  const ts=new Date().toTimeString().slice(0,8);
+  const line=document.createElement('div');line.className='t-line';
+  line.innerHTML=`<span class="t-ts">[${ts}]</span><span class="t-${kind}">${text}</span>`;
+  el.appendChild(line);el.scrollTop=9999;
+  if(el.children.length>120)el.removeChild(el.children[0]);
+}
+
+// ═══════════════════════════════════════════════════
+// ALERTS
+// ═══════════════════════════════════════════════════
+function startAlerts(){
+  setTimeout(()=>showToast('NODE OFFLINE — DEL-FF-01','crit'),2000);
+  setTimeout(()=>showToast('Incident INC-1041 auto-created','warn'),3200);
+  setInterval(()=>{
+    if(Math.random()>.5){
+      const a=ALERT_POOL[Math.floor(Math.random()*ALERT_POOL.length)];
+      showToast(a.t,a.k);
+      addTerm(a.t.toLowerCase(),a.k==='crit'?'err':'info');
+    }
+  },9000+Math.random()*8000);
+}
+function showToast(msg,kind){
+  const wrap=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className=`toast toast-${kind}`;
+  const icons={warn:'⚠',crit:'✕',ok:'✓',info:'ℹ'};
+  t.innerHTML=`<span>${icons[kind]||'·'}</span><span>${msg}</span>`;
+  wrap.appendChild(t);
+  setTimeout(()=>t.remove(),5000);
+}
+
+// ═══════════════════════════════════════════════════
+// STORE DIRECTORY — 3-LEVEL DRILL-DOWN
+// Level 1: Brand cards
+// Level 2: City stores for selected brand
+// Level 3: Individual store analytics
+// ═══════════════════════════════════════════════════
+
+let dirState = { level: 'brands', brand: null, store: null };
+let storeStreams = {}; // per-store live sparkline streams
+
+function renderDirectory(){
+  renderBrandGrid();
+}
+
+function dirBack(level){
+  dirState.level = level;
+  showDirLevel(level);
+  const tb = document.getElementById('tb-cur');
+  if(level==='brands'){ if(tb)tb.textContent='Store Directory'; }
+  else if(level==='city'){ if(tb)tb.textContent=dirState.brand?.name+' — Stores'; }
+}
+
+function showDirLevel(level){
+  document.getElementById('dir-level-brands').style.display = level==='brands'?'block':'none';
+  document.getElementById('dir-level-city').style.display   = level==='city'?'block':'none';
+  document.getElementById('dir-level-store').style.display  = level==='store'?'block':'none';
+}
+
+// ── LEVEL 1: Brand Grid ──────────────────────────────
+function renderBrandGrid(){
+  const grid = document.getElementById('brand-grid'); if(!grid) return;
+  grid.innerHTML = '';
+  BRANDS.forEach(b=>{
+    const stores = STORES.filter(s=>s.brand===b.id);
+    const online = stores.filter(s=>s.status==='ONLINE').length;
+    const hiload = stores.filter(s=>s.status==='HIGH LOAD').length;
+    const offline= stores.filter(s=>s.status==='OFFLINE').length;
+    const avgUp  = (stores.reduce((a,s)=>a+s.uptime,0)/stores.length).toFixed(1);
+    const avgLat = Math.round(stores.reduce((a,s)=>a+s.latency,0)/stores.length);
+    const totalDev=stores.reduce((a,s)=>a+s.devices,0);
+    const health = offline>1?'red':hiload>2?'yellow':'green';
+    const hColor = {red:'var(--red)',yellow:'var(--yellow)',green:'var(--green)'}[health];
+
+    const card = document.createElement('div');
+    card.style.cssText=`background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden`;
+    card.onmouseenter=()=>{card.style.borderColor=b.c+'60';card.style.transform='translateY(-2px)';card.style.boxShadow=`0 8px 30px ${b.c}18`;}
+    card.onmouseleave=()=>{card.style.borderColor='';card.style.transform='';card.style.boxShadow='';}
+    card.onclick=()=>openBrand(b);
+
+    card.innerHTML=`
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,${b.c},${b.c}44)"></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div style="width:38px;height:38px;border-radius:10px;background:${b.bg};color:${b.c};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">${b.id}</div>
+        <div>
+          <div style="font-size:13px;font-weight:700">${b.name}</div>
+          <div style="font-size:10px;color:var(--text3)">6 cities · 6 stores</div>
+        </div>
+        <div style="margin-left:auto;width:8px;height:8px;border-radius:50%;background:${hColor};box-shadow:0 0 6px ${hColor}"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+        <div style="background:var(--bg3);border-radius:7px;padding:8px 10px">
+          <div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Uptime</div>
+          <div style="font-size:16px;font-weight:800;color:${avgUp>98?'var(--green)':avgUp>95?'var(--yellow)':'var(--red)'}">${avgUp}%</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:7px;padding:8px 10px">
+          <div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Avg Latency</div>
+          <div style="font-size:16px;font-weight:800;color:${avgLat<30?'var(--green)':avgLat<70?'var(--yellow)':'var(--red)'}">${avgLat}ms</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+        ${online?`<span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(34,197,94,0.12);color:var(--green);border:1px solid rgba(34,197,94,0.2)">✓ ${online} Online</span>`:''}
+        ${hiload?`<span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(251,191,36,0.12);color:var(--yellow);border:1px solid rgba(251,191,36,0.2)">⚡ ${hiload} High</span>`:''}
+        ${offline?`<span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.2)">✕ ${offline} Offline</span>`:''}
+      </div>
+      <div style="font-size:10px;color:var(--text3);display:flex;justify-content:space-between">
+        <span>${totalDev} devices connected</span>
+        <span style="color:${b.c}">View stores →</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ── LEVEL 2: City Stores for a Brand ────────────────
+function openBrand(b){
+  dirState.brand = b; dirState.level = 'city';
+  const tb=document.getElementById('tb-cur'); if(tb)tb.textContent=b.name+' — Stores';
+  // Hero
+  const hero=document.getElementById('dir-brand-hero');
+  if(hero) hero.innerHTML=`
+    <div style="width:40px;height:40px;border-radius:10px;background:${b.bg};color:${b.c};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800">${b.id}</div>
+    <div>
+      <div style="font-size:18px;font-weight:800">${b.name}</div>
+      <div style="font-size:11px;color:var(--text3)">6 stores across 6 cities</div>
+    </div>`;
+  // Store cards per city
+  const grid=document.getElementById('city-store-grid'); if(!grid)return;
+  grid.innerHTML='';
+  const stores=STORES.filter(s=>s.brand===b.id);
+  stores.forEach(s=>grid.appendChild(makeCityStoreCard(s)));
+  showDirLevel('city');
+}
+
+function makeCityStoreCard(s){
+  const sc={ONLINE:'var(--green)',OFFLINE:'var(--red)','HIGH LOAD':'var(--yellow)',MAINTENANCE:'var(--blue)'}[s.status]||'var(--text3)';
+  const card=document.createElement('div');
+  card.style.cssText=`background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:all 0.15s`;
+  card.onmouseenter=()=>{card.style.borderColor=s.brandColor+'55';card.style.transform='translateY(-1px)';}
+  card.onmouseleave=()=>{card.style.borderColor='';card.style.transform='';}
+  card.onclick=()=>openStore(s);
+  // Quick sparkline canvas per store
+  const sid='csc-spark-'+s.id;
+  card.innerHTML=`
+    <div style="padding:14px 16px 0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div>
+          <div style="font-size:13px;font-weight:700">${s.cityName}</div>
+          <div style="font-family:'JetBrains Mono';font-size:10px;color:var(--text3)">${s.id}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="width:7px;height:7px;border-radius:50%;background:${sc};${s.status==='ONLINE'?'box-shadow:0 0 6px '+sc:''};${s.status==='ONLINE'?'animation:pulse-dot 2s infinite':''}"></div>
+          <span style="font-size:10px;font-weight:700;color:${sc}">${s.status}</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
+        <div style="text-align:center;background:var(--bg3);border-radius:6px;padding:6px 4px">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:2px">Latency</div>
+          <div style="font-size:13px;font-weight:700;color:${s.latency<30?'var(--green)':s.latency<70?'var(--yellow)':'var(--red)'}">${s.latency}ms</div>
+        </div>
+        <div style="text-align:center;background:var(--bg3);border-radius:6px;padding:6px 4px">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:2px">Bandwidth</div>
+          <div style="font-size:13px;font-weight:700;color:${s.bw>80?'var(--red)':s.bw>60?'var(--yellow)':'var(--green)'}">${s.bw}%</div>
+        </div>
+        <div style="text-align:center;background:var(--bg3);border-radius:6px;padding:6px 4px">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:2px">Uptime</div>
+          <div style="font-size:13px;font-weight:700;color:${s.uptime>98?'var(--green)':s.uptime>95?'var(--yellow)':'var(--red)'}">${s.uptime}%</div>
+        </div>
+      </div>
+    </div>
+    <canvas id="${sid}" style="width:100%;height:44px;display:block"></canvas>
+    <div style="padding:8px 16px 12px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:10px;color:var(--text3)">${s.devices} devices · ${s.ip}</span>
+      <span style="font-size:10px;color:${s.brandColor};font-weight:600">Explore →</span>
+    </div>`;
+  // Init a per-store sparkline stream
+  if(!STREAMS['csc-'+s.id]) makeStream('csc-'+s.id, s.latency, 5, 100, s.status==='ONLINE'?'#22c55e':s.status==='HIGH LOAD'?'#fbbf24':'#f87171');
+  setTimeout(()=>drawCscSpark(sid, 'csc-'+s.id, s.status==='ONLINE'?'#22c55e':s.status==='HIGH LOAD'?'#fbbf24':'#f87171'),50);
+  return card;
+}
+
+function drawCscSpark(cvId, streamId, color){
+  const cv=document.getElementById(cvId); if(!cv)return;
+  const s=STREAMS[streamId]; if(!s)return;
+  const W=cv.offsetWidth||300, H=44;
+  cv.width=W; cv.height=H;
+  const ctx=cv.getContext('2d'); ctx.clearRect(0,0,W,H);
+  const buf=s.buf, pts=buf.length; if(pts<2)return;
+  const min=Math.min(...buf), max=Math.max(...buf), range=max-min||1;
+  const toY=v=>4+(1-(v-min)/range)*(H-8), toX=i=>(i/(pts-1))*W;
+  ctx.beginPath();
+  for(let i=0;i<pts;i++){
+    const x=toX(i),y=toY(buf[i]);
+    if(i===0){ctx.moveTo(x,y);continue;}
+    const px=toX(i-1),py=toY(buf[i-1]);
+    ctx.bezierCurveTo(px+(x-px)*.5,py,px+(x-px)*.5,y,x,y);
+  }
+  ctx.strokeStyle=color; ctx.lineWidth=1.4; ctx.shadowColor=color; ctx.shadowBlur=4; ctx.stroke(); ctx.shadowBlur=0;
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+  const gr=ctx.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0,color+'25'); gr.addColorStop(1,color+'00');
+  ctx.fillStyle=gr; ctx.fill();
+}
+
+// ── LEVEL 3: Individual Store Analytics ─────────────
+function openStore(s){
+  dirState.store = s; dirState.level = 'store';
+  const tb=document.getElementById('tb-cur'); if(tb)tb.textContent=s.id+' Analytics';
+  const btn=document.getElementById('back-to-city-btn');
+  if(btn)btn.textContent='← '+s.brandName+' Stores';
+  document.getElementById('store-detail-title').textContent=s.id;
+  // Ensure per-store streams exist
+  const streamKeys=['st-bw','st-lat','st-pkt','st-dev','st-sess'];
+  if(!STREAMS['st-bw-'+s.id]){
+    makeStream('st-bw-'+s.id,   s.bw,   5, 100,'#8b5cf6');
+    makeStream('st-lat-'+s.id,  s.latency, 5, 120,'#38bdf8');
+    makeStream('st-pkt-'+s.id,  1.2,   0,  10,'#f87171');
+    makeStream('st-dev-'+s.id,  s.devices, Math.max(1,s.devices-15), s.devices+20,'#22c55e');
+    makeStream('st-sess-'+s.id, Math.floor(s.devices*0.6), 0, s.devices+10,'#fbbf24');
+  }
+  buildStoreAnalyticsPage(s);
+  showDirLevel('store');
+  setTimeout(()=>drawStoreCharts(s), 80);
+}
+
+function buildStoreAnalyticsPage(s){
+  const sc={ONLINE:'var(--green)',OFFLINE:'var(--red)','HIGH LOAD':'var(--yellow)',MAINTENANCE:'var(--blue)'}[s.status];
+  const sessTime=`${Math.floor(20+Math.random()*40)}m ${Math.floor(Math.random()*59)}s`;
+  const lastSeen='Just now';
+  const body=document.getElementById('store-analytics-body');
+  if(!body)return;
+
+  const devConn=Math.floor(s.devices*(0.5+Math.random()*0.4));
+  const sessAvg=`${Math.floor(14+Math.random()*30)}m ${Math.floor(Math.random()*59)}s`;
+
+  body.innerHTML=`
+    <!-- TOP STAT STRIP -->
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px">
+      ${[
+        {label:'Status',val:`<span style="color:${sc};font-size:14px;font-weight:800">${s.status}</span>`,accent:sc},
+        {label:'Latency',val:`<span style="color:${s.latency<30?'var(--green)':s.latency<70?'var(--yellow)':'var(--red)'};font-size:22px;font-weight:800">${s.latency}<span style="font-size:12px">ms</span></span>`,accent:'var(--blue)'},
+        {label:'Bandwidth',val:`<span style="color:${s.bw>80?'var(--red)':s.bw>60?'var(--yellow)':'var(--green)'};font-size:22px;font-weight:800">${s.bw}<span style="font-size:12px">%</span></span>`,accent:'var(--purple-l)'},
+        {label:'Uptime (30d)',val:`<span style="color:${s.uptime>98?'var(--green)':s.uptime>95?'var(--yellow)':'var(--red)'};font-size:22px;font-weight:800">${s.uptime}<span style="font-size:12px">%</span></span>`,accent:'var(--green)'},
+        {label:'Devices Connected',val:`<span style="color:var(--green);font-size:22px;font-weight:800">${devConn}<span style="font-size:12px"> / ${s.devices}</span></span>`,accent:'var(--green)'},
+        {label:'Avg Session Time',val:`<span style="color:var(--yellow);font-size:19px;font-weight:800">${sessAvg}</span>`,accent:'var(--yellow)'},
+      ].map(m=>`<div class="stat-card" style="--accent:${m.accent};padding:12px 14px"><div class="stat-label">${m.label}</div><div style="margin-top:6px">${m.val}</div></div>`).join('')}
+    </div>
+
+    <!-- CHARTS ROW 1 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Bandwidth Live</div><div class="card-actions"><span class="tag tag-purple">● Live</span></div></div>
+        <div style="padding:12px"><canvas id="st-cv-bw" style="width:100%;height:90px;display:block"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Latency Live</div><div class="card-actions"><span class="tag tag-blue">● Live</span></div></div>
+        <div style="padding:12px"><canvas id="st-cv-lat" style="width:100%;height:90px;display:block"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Packet Loss</div><div class="card-actions"><span class="tag tag-red">● Live</span></div></div>
+        <div style="padding:12px"><canvas id="st-cv-pkt" style="width:100%;height:90px;display:block"></canvas></div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW 2 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Devices Connected</div><div class="card-sub">Active sessions over time</div><div class="card-actions"><span class="tag tag-green">● Live</span></div></div>
+        <div style="padding:12px"><canvas id="st-cv-dev" style="width:100%;height:110px;display:block"></canvas></div>
+        <div style="padding:0 14px 12px;display:flex;gap:20px">
+          <div><div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Connected Now</div><div style="font-size:18px;font-weight:800;color:var(--green)">${devConn}</div></div>
+          <div><div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Total Devices</div><div style="font-size:18px;font-weight:800">${s.devices}</div></div>
+          <div><div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Peak Today</div><div style="font-size:18px;font-weight:800;color:var(--purple-l)">${s.devices}</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Session Time</div><div class="card-sub">Avg time per connected device</div><div class="card-actions"><span class="tag tag-yellow">● Live</span></div></div>
+        <div style="padding:12px"><canvas id="st-cv-sess" style="width:100%;height:110px;display:block"></canvas></div>
+        <div style="padding:0 14px 12px;display:flex;gap:20px">
+          <div><div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Avg Session</div><div style="font-size:18px;font-weight:800;color:var(--yellow)">${sessAvg}</div></div>
+          <div><div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Longest Active</div><div style="font-size:18px;font-weight:800">${sessTime}</div></div>
+          <div><div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Sessions Today</div><div style="font-size:18px;font-weight:800;color:var(--blue)">${Math.floor(s.devices*4+Math.random()*30)}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM INFO ROW -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <!-- Node Info -->
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Node Information</div></div>
+        <div>
+          ${[
+            ['Store ID', s.id],
+            ['Brand', s.brandName],
+            ['City', s.cityName],
+            ['IP Address', s.ip],
+            ['Firmware', s.version],
+            ['Last Seen', lastSeen],
+            ['Region Code', s.city],
+            ['Total Devices', s.devices],
+          ].map(([k,v])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 16px;border-bottom:1px solid var(--border2)"><span style="font-size:11px;color:var(--text3);font-weight:600">${k}</span><span style="font-family:'JetBrains Mono';font-size:11px;font-weight:600">${v}</span></div>`).join('')}
+        </div>
+      </div>
+      <!-- Recent Events -->
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Recent Events</div><div class="card-actions"><span class="tag tag-gray" id="store-event-count">Loading…</span></div></div>
+        <div id="store-events-list" style="max-height:280px;overflow-y:auto"></div>
+      </div>
+    </div>`;
+
+  // Populate events
+  buildStoreEvents(s);
+}
+
+function buildStoreEvents(s){
+  const el=document.getElementById('store-events-list'); if(!el)return;
+  const evTypes=[
+    {e:'Heartbeat OK',k:'ok'},{e:'Latency nominal: '+s.latency+'ms',k:'ok'},
+    {e:'Bandwidth at '+s.bw+'%',k:s.bw>80?'warn':'ok'},{e:'Device connected: MAC-'+rnd(999),k:'ok'},
+    {e:'Device disconnected: MAC-'+rnd(999),k:'info'},{e:'Firmware check: '+s.version,k:'info'},
+    {e:'Auto-ping: '+s.latency+'ms RTT',k:'ok'},{e:'Session started: dev #'+rnd(s.devices),k:'info'},
+    {e:'Config sync complete',k:'ok'},{e:'Bandwidth sampled: '+s.bw+'%',k:'ok'},
+  ];
+  const colors={ok:'var(--green)',warn:'var(--yellow)',info:'var(--blue)',err:'var(--red)'};
+  el.innerHTML='';
+  const now=new Date();
+  evTypes.forEach((ev,i)=>{
+    const t=new Date(now.getTime()-i*4*60000);
+    const ts=t.toTimeString().slice(0,8);
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border2)';
+    row.innerHTML=`<div style="width:6px;height:6px;border-radius:50%;background:${colors[ev.k]||'var(--text3)'};flex-shrink:0"></div><div style="flex:1;font-size:11px">${ev.e}</div><div style="font-family:JetBrains Mono;font-size:10px;color:var(--text3)">${ts}</div>`;
+    el.appendChild(row);
+  });
+  const cnt=document.getElementById('store-event-count');
+  if(cnt)cnt.textContent=evTypes.length+' events';
+
+  // Live event ticker
+  if(!s._evTimer){
+    s._evTimer=setInterval(()=>{
+      if(dirState.store?.id!==s.id||dirState.level!=='store')return;
+      const msgs=['Heartbeat OK','Device connected: MAC-'+rnd(999),'Auto-ping: '+Math.floor(s.latency+Math.random()*10-5)+'ms RTT','Bandwidth sample: '+Math.floor(s.bw+Math.random()*6-3)+'%','Session update: '+Math.floor(s.devices*.6+Math.random()*5)+' active'];
+      const msg=msgs[Math.floor(Math.random()*msgs.length)];
+      const el2=document.getElementById('store-events-list'); if(!el2)return;
+      const ts=new Date().toTimeString().slice(0,8);
+      const row=document.createElement('div');
+      row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border2);animation:fadeUp 0.2s ease';
+      row.innerHTML=`<div style="width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0"></div><div style="flex:1;font-size:11px">${msg}</div><div style="font-family:JetBrains Mono;font-size:10px;color:var(--text3)">${ts}</div>`;
+      el2.insertBefore(row,el2.firstChild);
+      if(el2.children.length>18)el2.removeChild(el2.lastChild);
+    },3500);
+  }
+}
+
+function drawStoreCharts(s){
+  function drawStoreSpark(cvId, streamId, color, unit){
+    const cv=document.getElementById(cvId); if(!cv)return;
+    const key=streamId+'-'+s.id;
+    const str=STREAMS[key]; if(!str)return;
+    const W=cv.offsetWidth||300, H=cv.height||90;
+    cv.width=W; cv.height=H;
+    const ctx=cv.getContext('2d'); ctx.clearRect(0,0,W,H);
+    const buf=str.buf, pts=buf.length; if(pts<2)return;
+    const min=Math.min(...buf)*.9, max=Math.max(...buf)*1.05, range=max-min||1;
+    const toY=v=>6+(1-(v-min)/range)*(H-14), toX=i=>(i/(pts-1))*W;
+    // Grid
+    ctx.save(); ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=1; ctx.setLineDash([3,6]);
+    for(let g=1;g<3;g++){const y=(g/3)*H; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();}
+    ctx.setLineDash([]); ctx.restore();
+    // Line
+    ctx.beginPath();
+    for(let i=0;i<pts;i++){
+      const x=toX(i),y=toY(buf[i]);
+      if(i===0){ctx.moveTo(x,y);continue;}
+      const px=toX(i-1),py=toY(buf[i-1]);
+      ctx.bezierCurveTo(px+(x-px)*.5,py,px+(x-px)*.5,y,x,y);
+    }
+    ctx.strokeStyle=color; ctx.lineWidth=1.8; ctx.shadowColor=color; ctx.shadowBlur=7; ctx.stroke(); ctx.shadowBlur=0;
+    ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+    const gr=ctx.createLinearGradient(0,0,0,H);
+    gr.addColorStop(0,color+'28'); gr.addColorStop(1,color+'00');
+    ctx.fillStyle=gr; ctx.fill();
+    // Live dot + value
+    const lx=toX(pts-1),ly=toY(buf[pts-1]);
+    ctx.beginPath(); ctx.arc(lx,ly,3,0,Math.PI*2);
+    ctx.fillStyle=color; ctx.shadowColor=color; ctx.shadowBlur=10; ctx.fill(); ctx.shadowBlur=0;
+    ctx.fillStyle=color; ctx.font="bold 10px 'JetBrains Mono'"; ctx.textAlign='right';
+    ctx.fillText(Math.round(buf[pts-1])+unit, W-3, 13);
+  }
+  drawStoreSpark('st-cv-bw',   'st-bw',  '#8b5cf6','%');
+  drawStoreSpark('st-cv-lat',  'st-lat', '#38bdf8','ms');
+  drawStoreSpark('st-cv-pkt',  'st-pkt', '#f87171','%');
+  drawStoreSpark('st-cv-dev',  'st-dev', '#22c55e','');
+  drawStoreSpark('st-cv-sess', 'st-sess','#fbbf24','');
+}
+
+// Hook live chart loop to also draw store charts when on store detail page
+function filterDir(){ renderBrandGrid(); } // legacy compat - now just refreshes brand grid
+function sortDir(){}
+function updateDirCounts(){}
+function pingStore(id){ showToast('PING '+id+' — '+Math.floor(Math.random()*40+8)+'ms','ok'); }
+function exportCSV(){
+  const rows=[['Store ID','Brand','City','Status','Latency ms','Bandwidth %','Devices','Uptime %']];
+  STORES.forEach(s=>rows.push([s.id,s.brandName,s.cityName,s.status,s.latency,s.bw,s.devices,s.uptime]));
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.map(r=>r.join(',')).join('\n'));
+  a.download='pmt-stores.csv';a.click();showToast('CSV exported','ok');
+}
+
+// ═══════════════════════════════════════════════════
+// INCIDENTS
+// ═══════════════════════════════════════════════════
+function renderIncidents(){
+  const list=document.getElementById('inc-list');if(!list)return;
+  const sf=document.getElementById('inc-f-sev')?.value||'';
+  const st=document.getElementById('inc-f-st')?.value||'';
+  const filtered=INCIDENTS.filter(i=>(!sf||i.severity===sf)&&(!st||i.status===st));
+  list.innerHTML='';
+  filtered.forEach((inc,idx)=>{
+    const sc={'Critical':'sev-crit','High':'sev-high','Medium':'sev-med','Low':'sev-low'}[inc.severity]||'sev-low';
+    const sevColor={'Critical':'var(--red)','High':'var(--orange)','Medium':'var(--yellow)','Low':'var(--blue)'}[inc.severity];
+    const stTag=inc.status==='Open'?'tag-red':inc.status==='Investigating'?'tag-yellow':'tag-green';
+    const svTag=inc.severity==='Critical'?'tag-red':inc.severity==='High'?'tag-orange':inc.severity==='Medium'?'tag-yellow':'tag-blue';
+    const card=document.createElement('div');
+    card.className='inc-card';card.id='ic-'+inc.id;
+    card.innerHTML=`<div class="inc-sev-bar" style="background:${sevColor}"></div><div class="inc-body"><div class="inc-title-text">${inc.title}</div><div class="inc-meta"><span class="inc-id">${inc.id}</span><span class="tag ${svTag}" style="font-size:9px">${inc.severity}</span><span class="tag ${stTag}" style="font-size:9px">${inc.status}</span><span class="inc-time">${inc.opened}</span><span class="inc-time" style="margin-left:auto">👤 ${inc.assignee}</span></div></div>`;
+    card.onclick=()=>openIncident(inc);
+    list.appendChild(card);
+    if(idx===0)openIncident(inc);
+  });
+  const cnt=document.getElementById('inc-count');if(cnt)cnt.textContent=`${filtered.length} incidents`;
+  setHTML('nb-inc',filtered.filter(i=>i.status!=='Resolved').length);
+}
+function openIncident(inc){
+  document.querySelectorAll('.inc-card').forEach(c=>c.classList.remove('active'));
+  document.getElementById('ic-'+inc.id)?.classList.add('active');
+  const panel=document.getElementById('inc-detail');if(!panel)return;
+  const sevColor={'Critical':'var(--red)','High':'var(--orange)','Medium':'var(--yellow)','Low':'var(--blue)'}[inc.severity];
+  const tlHTML=inc.timeline.map(tl=>`<div class="tl-item"><div class="tl-line-wrap"><div class="tl-dot"></div><div class="tl-conn"></div></div><div class="tl-content"><div class="tl-event">${tl.e}</div><div class="tl-ts">${inc.opened.slice(0,10)} ${tl.ts}</div></div></div>`).join('');
+  const stTag=inc.status==='Open'?'tag-red':inc.status==='Investigating'?'tag-yellow':'tag-green';
+  panel.innerHTML=`<div class="idp-hd"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="mono" style="font-size:10px;color:var(--text3)">${inc.id}</span><span class="tag" style="background:${sevColor}22;color:${sevColor};border-color:${sevColor}40;font-size:9px">${inc.severity}</span><button class="btn btn-success" style="margin-left:auto;font-size:10px;padding:3px 10px" onclick="resolveInc('${inc.id}')">Mark Resolved</button></div><div style="font-size:14px;font-weight:800;letter-spacing:-0.3px">${inc.title}</div></div><div class="idp-body"><div><div class="idp-row"><div class="idp-key">Status</div><div class="idp-val"><span class="tag ${stTag}">${inc.status}</span></div></div><div class="idp-row"><div class="idp-key">Assignee</div><div class="idp-val">${inc.assignee}</div></div><div class="idp-row"><div class="idp-key">Node</div><div class="idp-val mono" style="color:var(--blue)">${inc.node}</div></div><div class="idp-row"><div class="idp-key">City</div><div class="idp-val">${inc.city}</div></div><div class="idp-row"><div class="idp-key">Brand</div><div class="idp-val">${inc.brand}</div></div><div class="idp-row"><div class="idp-key">Opened</div><div class="idp-val mono" style="font-size:10px">${inc.opened}</div></div></div><div><div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Description</div><div style="font-size:12px;color:var(--text2);line-height:1.65;background:var(--bg3);padding:12px;border-radius:7px;border:1px solid var(--border)">${inc.desc}</div></div><div><div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">Event Timeline</div><div class="timeline">${tlHTML}</div></div><div style="display:flex;gap:7px;padding-top:4px"><button class="btn btn-secondary" style="font-size:11px;flex:1" onclick="showToast('Note added to ${inc.id}','ok')">+ Add Note</button><button class="btn btn-danger" style="font-size:11px" onclick="showToast('Escalating ${inc.id}…','warn')">Escalate</button></div></div>`;
+}
+function resolveInc(id){
+  const inc=INCIDENTS.find(i=>i.id===id);
+  if(inc){inc.status='Resolved';renderIncidents();showToast(id+' marked resolved','ok');}
+}
+function createIncident(){
+  const id='INC-'+(++incCounter);
+  const store=STORES[Math.floor(Math.random()*STORES.length)];
+  INCIDENTS.unshift({
+    id,title:'Manual incident — '+store.id,severity:'Medium',status:'Open',
+    brand:store.brandName,node:store.id,city:store.cityName,
+    opened:new Date().toISOString().slice(0,16).replace('T',' '),
+    assignee:'Unassigned',
+    desc:'Manually created incident. Add description and assign to an engineer.',
+    timeline:[{e:'Incident created manually',ts:new Date().toTimeString().slice(0,5)}],
+  });
+  renderIncidents();showToast(id+' created','ok');
+}
+
+// ═══════════════════════════════════════════════════
+// LIVE SCROLLING SPARKLINE ENGINE
+// Each stream holds a buffer of values. RAF loop
+// continuously scrolls them left and draws smooth
+// cubic-bezier lines — exactly like a real SaaS tool.
+// ═══════════════════════════════════════════════════
+
+const STREAMS = {};        // id → { buf, color, min, max, target, phase }
+const STREAM_LEN = 120;    // how many data points to keep
+let liveChartsRunning = false;
+
+function makeStream(id, initVal, min, max, color, color2) {
+  const buf = [];
+  for (let i = 0; i < STREAM_LEN; i++) {
+    buf.push(initVal + (Math.random() - 0.5) * (max - min) * 0.15);
+  }
+  STREAMS[id] = { buf, color, color2: color2 || color, min, max,
+    target: initVal, phase: Math.random() * Math.PI * 2, speed: 0.008 + Math.random() * 0.006 };
+}
+
+function tickStream(s) {
+  // Smooth organic wandering — sine drift + random nudge
+  s.phase += s.speed;
+  const drift = Math.sin(s.phase) * (s.max - s.min) * 0.18
+              + Math.sin(s.phase * 2.3 + 1) * (s.max - s.min) * 0.06
+              + Math.sin(s.phase * 0.4) * (s.max - s.min) * 0.12;
+  const center = s.min + (s.max - s.min) * 0.5;
+  s.target = Math.max(s.min, Math.min(s.max, center + drift + (Math.random() - 0.5) * (s.max - s.min) * 0.04));
+  const last = s.buf[s.buf.length - 1];
+  const next = last + (s.target - last) * 0.12 + (Math.random() - 0.5) * (s.max - s.min) * 0.015;
+  s.buf.push(Math.max(s.min, Math.min(s.max, next)));
+  if (s.buf.length > STREAM_LEN) s.buf.shift();
+}
+
+function drawStream(ctx, buf, W, H, color, color2, pad, labelH, gridLines) {
+  const pts = buf.length;
+  if (pts < 2) return;
+  const min = Math.min(...buf) - (Math.max(...buf) - Math.min(...buf)) * 0.1;
+  const max = Math.max(...buf) + (Math.max(...buf) - Math.min(...buf)) * 0.1;
+  const range = max - min || 1;
+  const drawH = H - pad - labelH;
+
+  const toY = v => pad + (1 - (v - min) / range) * drawH;
+  const toX = i => (i / (pts - 1)) * W;
+
+  // Grid lines
+  if (gridLines) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 5]);
+    const steps = 4;
+    for (let g = 0; g <= steps; g++) {
+      const y = pad + (g / steps) * drawH;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      // y-axis labels
+      const val = max - (g / steps) * range;
+      ctx.fillStyle = 'rgba(148,144,192,0.45)';
+      ctx.font = "9px 'JetBrains Mono'";
+      ctx.textAlign = 'left';
+      ctx.fillText(Math.round(val), 3, y - 2);
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // Smooth line with cubic bezier
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < pts; i++) {
+    const x = toX(i), y = toY(buf[i]);
+    if (i === 0) { ctx.moveTo(x, y); continue; }
+    const px = toX(i - 1), py = toY(buf[i - 1]);
+    const cx1 = px + (x - px) * 0.5, cy1 = py;
+    const cx2 = px + (x - px) * 0.5, cy2 = y;
+    ctx.bezierCurveTo(cx1, cy1, cx2, cy2, x, y);
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.8;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 8;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Area fill under the line
+  ctx.lineTo(W, pad + drawH);
+  ctx.lineTo(0, pad + drawH);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, pad, 0, pad + drawH);
+  grad.addColorStop(0, color.replace(')', ',0.18)').replace('rgb', 'rgba'));
+  grad.addColorStop(0.6, color.replace(')', ',0.05)').replace('rgb', 'rgba'));
+  grad.addColorStop(1, color.replace(')', ',0)').replace('rgb', 'rgba'));
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.restore();
+
+  // Live dot at the last point
+  const lx = toX(pts - 1), ly = toY(buf[pts - 1]);
+  ctx.beginPath();
+  ctx.arc(lx, ly, 3, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 10;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  return { lx, ly, lastVal: buf[pts - 1] };
+}
+
+function drawMultiStream(ctx, streams, W, H, pad, labelH, gridLines) {
+  // Draw grid once
+  if (gridLines) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 5]);
+    for (let g = 1; g < 4; g++) {
+      const y = pad + (g / 4) * (H - pad - labelH);
+      ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+  streams.forEach(({ buf, color, min, max }) => {
+    const pts = buf.length;
+    if (pts < 2) return;
+    const range = max - min || 1;
+    const drawH = H - pad - labelH;
+    const toY = v => pad + (1 - (v - min) / range) * drawH;
+    const toX = i => 30 + (i / (pts - 1)) * (W - 30);
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < pts; i++) {
+      const x = toX(i), y = toY(buf[i]);
+      if (i === 0) { ctx.moveTo(x, y); continue; }
+      const px = toX(i - 1), py = toY(buf[i - 1]);
+      ctx.bezierCurveTo(px + (x-px)*0.5, py, px + (x-px)*0.5, y, x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 6;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    const lx = toX(pts-1), ly = toY(buf[pts-1]);
+    ctx.beginPath(); ctx.arc(lx, ly, 2.5, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.restore();
+  });
+}
+
+// ── Live chart RAF loop ──────────────────────────────
+let lastStreamTick = 0;
+const STREAM_TICK_MS = 120; // push new data point every 120ms
+
+function liveChartLoop(ts) {
+  if (!liveChartsRunning) return;
+  requestAnimationFrame(liveChartLoop);
+
+  if (ts - lastStreamTick < STREAM_TICK_MS) return;
+  lastStreamTick = ts;
+
+  // Always advance all streams in background
+  Object.values(STREAMS).forEach(tickStream);
+
+  // Draw overview sparklines always (they're always rendered)
+  drawOverviewSparklines();
+
+  // Draw analytics charts only when that page is visible
+  const anaPage = document.getElementById('page-analytics');
+  if (anaPage && anaPage.classList.contains('active')) {
+    drawTrafficChart();
+    drawLatencyLiveChart();
+    drawDonutChart();
+    drawIncidentChart();
+    drawBwBrandChart();
+  }
+
+  // Draw store charts when on store detail
+  const dirPage = document.getElementById('page-directory');
+  if (dirPage && dirPage.classList.contains('active') && dirState.level === 'store' && dirState.store) {
+    drawStoreCharts(dirState.store);
+  }
+  // Refresh city store sparklines when on city level
+  if (dirPage && dirPage.classList.contains('active') && dirState.level === 'city' && dirState.brand) {
+    STORES.filter(s=>s.brand===dirState.brand.id).forEach(s=>{
+      const sid='csc-spark-'+s.id;
+      const color=s.status==='ONLINE'?'#22c55e':s.status==='HIGH LOAD'?'#fbbf24':'#f87171';
+      drawCscSpark(sid,'csc-'+s.id,color);
+    });
+  }
+}
+
+// ── Individual chart renderers ───────────────────────
+
+function drawTrafficChart() {
+  const cv = document.getElementById('cv-traffic'); if (!cv) return;
+  const W = cv.offsetWidth || 700, H = 160;
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  // Multi-line: traffic (purple) + secondary metric (blue, teal)
+  const s1 = STREAMS['traffic'];
+  const s2 = STREAMS['traffic2'];
+  const s3 = STREAMS['traffic3'];
+  if (!s1) return;
+
+  // Draw grid
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1; ctx.setLineDash([3,5]);
+  for (let g = 1; g < 5; g++) {
+    const y = 12 + (g/5)*(H-28);
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+    const val = s1.max - (g/5)*(s1.max - s1.min);
+    ctx.fillStyle='rgba(148,144,192,0.4)'; ctx.font="9px 'JetBrains Mono'"; ctx.textAlign='right';
+    ctx.fillText(Math.round(val)+'GB', 34, y-2);
+  }
+  ctx.setLineDash([]); ctx.restore();
+
+  // Draw each line
+  [[s1,'#8b5cf6'],[s2,'#38bdf8'],[s3,'#2dd4bf']].forEach(([s,c])=>{
+    if(!s) return;
+    const pts=s.buf.length, range=s.max-s.min||1, drawH=H-28;
+    const toY=v=>12+(1-(v-s.min)/range)*drawH, toX=i=>36+(i/(pts-1))*(W-36);
+    ctx.save(); ctx.beginPath();
+    for(let i=0;i<pts;i++){
+      const x=toX(i),y=toY(s.buf[i]);
+      if(i===0){ctx.moveTo(x,y);continue;}
+      const px=toX(i-1),py=toY(s.buf[i-1]);
+      ctx.bezierCurveTo(px+(x-px)*.5,py,px+(x-px)*.5,y,x,y);
+    }
+    ctx.strokeStyle=c; ctx.lineWidth=1.6; ctx.shadowColor=c; ctx.shadowBlur=7; ctx.stroke(); ctx.shadowBlur=0;
+    // area
+    ctx.lineTo(W,12+drawH); ctx.lineTo(36,12+drawH); ctx.closePath();
+    const gr=ctx.createLinearGradient(0,12,0,12+drawH);
+    gr.addColorStop(0,c+'25'); gr.addColorStop(1,c+'00');
+    ctx.fillStyle=gr; ctx.fill();
+    // dot
+    const lx=toX(pts-1),ly=toY(s.buf[pts-1]);
+    ctx.beginPath(); ctx.arc(lx,ly,3,0,Math.PI*2);
+    ctx.fillStyle=c; ctx.shadowColor=c; ctx.shadowBlur=10; ctx.fill(); ctx.shadowBlur=0;
+    ctx.restore();
+  });
+
+  // x-axis time labels
+  ctx.fillStyle='rgba(148,144,192,0.45)'; ctx.font="9px 'JetBrains Mono'"; ctx.textAlign='center';
+  const now=new Date();
+  for(let i=0;i<=4;i++){
+    const d=new Date(now.getTime()-((4-i)*7.5*60000));
+    const lbl=d.getMinutes().toString().padStart(2,'0')+':'+d.getSeconds().toString().padStart(2,'0');
+    ctx.fillText(lbl, 36+i*(W-36)/4, H-2);
+  }
+
+  // Legend
+  ctx.textAlign='left';
+  [['BW In','#8b5cf6'],['BW Out','#38bdf8'],['Overhead','#2dd4bf']].forEach(([lbl,c],i)=>{
+    ctx.fillStyle=c; ctx.fillRect(W-180+i*62, 4, 8, 8);
+    ctx.fillStyle='rgba(148,144,192,0.7)'; ctx.fillText(lbl, W-170+i*62, 12);
+  });
+}
+
+function drawLatencyLiveChart() {
+  const cv = document.getElementById('cv-latency'); if (!cv) return;
+  const W = cv.offsetWidth || 340, H = 190;
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+
+  const streams = CITIES.map(c=>STREAMS['lat-'+c]).filter(Boolean);
+  const colors = ['#22c55e','#38bdf8','#f87171','#fbbf24','#a78bfa','#2dd4bf'];
+  const globalMax = 100, globalMin = 5;
+
+  // Grid
+  ctx.save(); ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=1; ctx.setLineDash([3,5]);
+  for(let g=1;g<4;g++){
+    const y=14+(g/4)*(H-26);
+    ctx.beginPath(); ctx.moveTo(36,y); ctx.lineTo(W,y); ctx.stroke();
+    ctx.fillStyle='rgba(148,144,192,0.4)'; ctx.font="9px 'JetBrains Mono'"; ctx.textAlign='right';
+    ctx.fillText(Math.round(globalMax-(g/4)*(globalMax-globalMin))+'ms',33,y-2);
+  }
+  ctx.setLineDash([]); ctx.restore();
+
+  // Lines per city
+  streams.forEach((s,idx)=>{
+    if(!s) return;
+    const pts=s.buf.length, range=globalMax-globalMin||1, drawH=H-26;
+    const toY=v=>14+(1-(v-globalMin)/range)*drawH, toX=i=>36+(i/(pts-1))*(W-36);
+    ctx.save(); ctx.beginPath();
+    for(let i=0;i<pts;i++){
+      const x=toX(i),y=toY(s.buf[i]);
+      if(i===0){ctx.moveTo(x,y);continue;}
+      const px=toX(i-1),py=toY(s.buf[i-1]);
+      ctx.bezierCurveTo(px+(x-px)*.5,py,px+(x-px)*.5,y,x,y);
+    }
+    ctx.strokeStyle=colors[idx]; ctx.lineWidth=1.4; ctx.shadowColor=colors[idx]; ctx.shadowBlur=5;
+    ctx.stroke(); ctx.shadowBlur=0;
+    const lx=toX(pts-1),ly=toY(s.buf[pts-1]);
+    ctx.beginPath(); ctx.arc(lx,ly,2.5,0,Math.PI*2); ctx.fillStyle=colors[idx]; ctx.fill();
+    // Live label
+    ctx.fillStyle=colors[idx]; ctx.font="bold 9px 'JetBrains Mono'"; ctx.textAlign='left';
+    ctx.fillText(CITIES[idx]+' '+Math.round(s.buf[pts-1])+'ms', lx+5, ly+3);
+    ctx.restore();
+  });
+}
+
+function drawDonutChart(){
+  const cv=document.getElementById('cv-donut');if(!cv)return;
+  const ctx=cv.getContext('2d');const S=155;cv.width=S;cv.height=S;ctx.clearRect(0,0,S,S);
+  const on=STORES.filter(s=>s.status==='ONLINE').length;
+  const hi=STORES.filter(s=>s.status==='HIGH LOAD').length;
+  const off=STORES.filter(s=>s.status==='OFFLINE').length;
+  const ma=STORES.filter(s=>s.status==='MAINTENANCE').length;
+  const total=STORES.length;
+  const segs=[{val:on,color:'#22c55e',label:'Online'},{val:hi,color:'#fbbf24',label:'High Load'},{val:off,color:'#f87171',label:'Offline'},{val:ma,color:'#38bdf8',label:'Maintenance'}];
+  let angle=-Math.PI/2;const cx=S/2,cy=S/2,r=58,inner=36;
+  segs.forEach(seg=>{
+    if(!seg.val)return;
+    const slice=(seg.val/total)*Math.PI*2;
+    ctx.beginPath();ctx.arc(cx,cy,r,angle,angle+slice,false);
+    ctx.arc(cx,cy,inner,angle+slice,angle,true);
+    ctx.fillStyle=seg.color+'bb';ctx.fill();
+    ctx.beginPath();ctx.arc(cx,cy,r,angle,angle+slice,false);
+    ctx.arc(cx,cy,inner,angle+slice,angle,true);
+    ctx.strokeStyle=seg.color;ctx.lineWidth=1.5;ctx.stroke();
+    angle+=slice;
+  });
+  ctx.beginPath();ctx.arc(cx,cy,inner-2,0,Math.PI*2);ctx.fillStyle='#0d0b1e';ctx.fill();
+  ctx.fillStyle='rgba(232,228,255,0.9)';ctx.font="bold 18px 'Inter'";ctx.textAlign='center';ctx.fillText(total,cx,cy+6);
+  ctx.fillStyle='rgba(148,144,192,0.7)';ctx.font="9px 'JetBrains Mono'";ctx.fillText('NODES',cx,cy+18);
+  const legend=document.getElementById('donut-legend');if(!legend)return;
+  legend.innerHTML=segs.map(s=>`<div class="dl-row"><div class="dl-swatch" style="background:${s.color}"></div><div style="flex:1;color:var(--text2)">${s.label}</div><div class="mono" style="font-weight:600">${s.val}</div><div class="mono text-muted" style="width:34px;text-align:right">${((s.val/total)*100).toFixed(0)}%</div></div>`).join('');
+}
+
+function drawIncidentChart(){
+  // Live scrolling incident rate sparkline
+  const cv=document.getElementById('cv-inc');if(!cv)return;
+  const W=cv.offsetWidth||340,H=160;
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d'); ctx.clearRect(0,0,W,H);
+  const s=STREAMS['incidents']; if(!s) return;
+  // Grid
+  ctx.save(); ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=1; ctx.setLineDash([3,5]);
+  for(let g=1;g<4;g++){const y=12+(g/4)*(H-26); ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();}
+  ctx.setLineDash([]); ctx.restore();
+  const pts=s.buf.length,range=s.max-s.min||1,drawH=H-26;
+  const toY=v=>12+(1-(v-s.min)/range)*drawH, toX=i=>(i/(pts-1))*W;
+  ctx.save(); ctx.beginPath();
+  for(let i=0;i<pts;i++){
+    const x=toX(i),y=toY(s.buf[i]);
+    if(i===0){ctx.moveTo(x,y);continue;}
+    const px=toX(i-1),py=toY(s.buf[i-1]);
+    ctx.bezierCurveTo(px+(x-px)*.5,py,px+(x-px)*.5,y,x,y);
+  }
+  ctx.strokeStyle='#f87171'; ctx.lineWidth=1.6; ctx.shadowColor='#f87171'; ctx.shadowBlur=7; ctx.stroke(); ctx.shadowBlur=0;
+  ctx.lineTo(W,12+drawH); ctx.lineTo(0,12+drawH); ctx.closePath();
+  const gr=ctx.createLinearGradient(0,12,0,12+drawH);
+  gr.addColorStop(0,'rgba(248,113,113,0.15)'); gr.addColorStop(1,'rgba(248,113,113,0)');
+  ctx.fillStyle=gr; ctx.fill(); ctx.restore();
+  const lx=toX(pts-1),ly=toY(s.buf[pts-1]);
+  ctx.beginPath(); ctx.arc(lx,ly,3,0,Math.PI*2); ctx.fillStyle='#f87171'; ctx.shadowColor='#f87171'; ctx.shadowBlur=10; ctx.fill(); ctx.shadowBlur=0;
+  // current value callout
+  ctx.fillStyle='#f87171'; ctx.font="bold 10px 'JetBrains Mono'"; ctx.textAlign='right';
+  ctx.fillText(Math.round(s.buf[pts-1])+'/hr', W-4, ly-6);
+}
+
+function drawBwBrandChart(){
+  // Live scrolling multi-brand bandwidth sparklines - small per-brand mini charts
+  const cv=document.getElementById('cv-bw');if(!cv)return;
+  const W=cv.offsetWidth||340,H=160;
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d'); ctx.clearRect(0,0,W,H);
+
+  const perRow=5, cols=2;
+  const colW=W/cols, rowH=H/perRow;
+
+  BRANDS.forEach((b,i)=>{
+    const s=STREAMS['bw-'+b.id]; if(!s) return;
+    const col=Math.floor(i/perRow), row=i%perRow;
+    const x0=col*colW, y0=row*rowH;
+    const liveW=colW*0.52, liveH=rowH-4;
+    const pts=s.buf.length, range=s.max-s.min||1;
+    const toY=v=>y0+2+(1-(v-s.min)/range)*(liveH-4), toX=ii=>x0+colW*0.38+(ii/(pts-1))*liveW;
+
+    // Label
+    ctx.fillStyle=b.c+'cc'; ctx.font="bold 9px 'JetBrains Mono'"; ctx.textAlign='left';
+    ctx.fillText(b.id, x0+4, y0+rowH/2-4);
+    ctx.fillStyle='rgba(148,144,192,0.5)'; ctx.font="8px 'JetBrains Mono'";
+    const cur=Math.round(s.buf[pts-1]);
+    ctx.fillText(cur+'GB', x0+4, y0+rowH/2+7);
+
+    // Mini sparkline
+    ctx.save(); ctx.beginPath();
+    for(let ii=0;ii<pts;ii++){
+      const xx=toX(ii),yy=toY(s.buf[ii]);
+      if(ii===0){ctx.moveTo(xx,yy);continue;}
+      const ppx=toX(ii-1),ppy=toY(s.buf[ii-1]);
+      ctx.bezierCurveTo(ppx+(xx-ppx)*.5,ppy,ppx+(xx-ppx)*.5,yy,xx,yy);
+    }
+    ctx.strokeStyle=b.c; ctx.lineWidth=1.2; ctx.shadowColor=b.c; ctx.shadowBlur=4; ctx.stroke(); ctx.shadowBlur=0;
+    const llx=toX(pts-1),lly=toY(s.buf[pts-1]);
+    ctx.beginPath(); ctx.arc(llx,lly,2,0,Math.PI*2); ctx.fillStyle=b.c; ctx.fill();
+    ctx.restore();
+
+    // Divider
+    if(row<perRow-1){
+      ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(x0+2,y0+rowH); ctx.lineTo(x0+colW-2,y0+rowH); ctx.stroke();
+    }
+  });
+  // Column divider
+  ctx.strokeStyle='rgba(255,255,255,0.05)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(colW,0); ctx.lineTo(colW,H); ctx.stroke();
+}
+
+function renderPerfList(){
+  const el=document.getElementById('perf-list');if(!el)return;
+  const data=BRANDS.map(b=>({brand:b,uptime:+(95+Math.random()*4.8).toFixed(2),traffic:Math.floor(Math.random()*500)+200,incidents:Math.floor(Math.random()*20)})).sort((a,b)=>b.uptime-a.uptime);
+  el.innerHTML='';
+  data.forEach((d,i)=>{
+    const row=document.createElement('div');row.className='perf-row';
+    row.innerHTML=`<div class="perf-rank">${i+1}</div><div class="perf-badge2" style="background:${d.brand.bg};color:${d.brand.c}">${d.brand.id}</div><div class="perf-name2">${d.brand.name}</div><div class="perf-bar-wrap"><div class="prog-track"><div class="prog-fill" style="width:${d.uptime}%;background:${d.uptime>98?'var(--green)':d.uptime>95?'var(--yellow)':'var(--red)'}"></div></div></div><div class="perf-uptime-val" style="color:${d.uptime>98?'var(--green)':d.uptime>95?'var(--yellow)':'var(--red)'}">${d.uptime}%</div><div class="mono text-muted" style="width:55px;text-align:right;font-size:10px">${d.traffic}GB</div><div style="margin-left:8px"><span class="tag tag-gray" style="font-size:9px">${d.incidents} inc</span></div>`;
+    el.appendChild(row);
+  });
+}
+
+function drawOverviewSparklines(){
+  // Mini sparkline helper — draws a single smooth live line into a canvas
+  function drawMiniSpark(cvId, streamId, color){
+    const cv = document.getElementById(cvId);
+    if (!cv || !cv.offsetParent) return; // skip if not visible
+    const s = STREAMS[streamId]; if (!s) return;
+    const W = cv.offsetWidth || cv.parentElement?.offsetWidth || 120;
+    const H = 32;
+    if (cv.width !== W) cv.width = W;
+    cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    const buf = s.buf, pts = buf.length;
+    if (pts < 2) return;
+    const min = Math.min(...buf), max = Math.max(...buf), range = max - min || 1;
+    const toY = v => 2 + (1 - (v - min) / range) * (H - 4);
+    const toX = i => (i / (pts - 1)) * W;
+    ctx.beginPath();
+    for (let i = 0; i < pts; i++){
+      const x = toX(i), y = toY(buf[i]);
+      if (i === 0){ ctx.moveTo(x, y); continue; }
+      const px = toX(i-1), py = toY(buf[i-1]);
+      ctx.bezierCurveTo(px+(x-px)*.5, py, px+(x-px)*.5, y, x, y);
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+    ctx.shadowColor = color; ctx.shadowBlur = 5;
+    ctx.stroke(); ctx.shadowBlur = 0;
+    // Area fill
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+    const gr = ctx.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, color + '30'); gr.addColorStop(1, color + '00');
+    ctx.fillStyle = gr; ctx.fill();
+    // Live dot
+    const lx = toX(pts-1), ly = toY(buf[pts-1]);
+    ctx.beginPath(); ctx.arc(lx, ly, 2.5, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0;
+  }
+
+  // Overview stat card sparklines
+  drawMiniSpark('spark-active',  'spark-active',  '#22c55e');
+  drawMiniSpark('spark-offline', 'spark-offline', '#f87171');
+  drawMiniSpark('spark-latency', 'spark-latency', '#38bdf8');
+  drawMiniSpark('spark-traffic', 'spark-traffic', '#a78bfa');
+  drawMiniSpark('spark-inc',     'spark-inc',     '#fbbf24');
+
+  // Overview live bandwidth strip
+  const bwCv = document.getElementById('ov-bw-strip');
+  if (bwCv && bwCv.offsetParent) {
+    const W = bwCv.offsetWidth || 500, H = 90;
+    bwCv.width = W; bwCv.height = H;
+    const ctx = bwCv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle grid
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1; ctx.setLineDash([3,6]);
+    for(let g=1;g<4;g++){ const y=(g/4)*H; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    ctx.setLineDash([]); ctx.restore();
+
+    // Draw 3 bandwidth lines
+    [
+      {key:'traffic',  color:'#8b5cf6'},
+      {key:'traffic2', color:'#38bdf8'},
+      {key:'traffic3', color:'#2dd4bf'},
+    ].forEach(({key, color})=>{
+      const s = STREAMS[key]; if(!s) return;
+      const buf=s.buf, pts=buf.length, range=s.max-s.min||1;
+      const toY = v => 6 + (1-(v-s.min)/range)*(H-12);
+      const toX = i => (i/(pts-1))*W;
+      ctx.save(); ctx.beginPath();
+      for(let i=0;i<pts;i++){
+        const x=toX(i), y=toY(buf[i]);
+        if(i===0){ctx.moveTo(x,y);continue;}
+        const px=toX(i-1), py=toY(buf[i-1]);
+        ctx.bezierCurveTo(px+(x-px)*.5,py, px+(x-px)*.5,y, x,y);
+      }
+      ctx.strokeStyle=color; ctx.lineWidth=1.6; ctx.shadowColor=color; ctx.shadowBlur=6; ctx.stroke(); ctx.shadowBlur=0;
+      // Soft area fill
+      ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+      const gr=ctx.createLinearGradient(0,0,0,H);
+      gr.addColorStop(0,color+'22'); gr.addColorStop(1,color+'00');
+      ctx.fillStyle=gr; ctx.fill();
+      // Live endpoint dot
+      const lx=toX(pts-1), ly=toY(buf[pts-1]);
+      ctx.beginPath(); ctx.arc(lx,ly,2.5,0,Math.PI*2);
+      ctx.fillStyle=color; ctx.shadowColor=color; ctx.shadowBlur=8; ctx.fill(); ctx.shadowBlur=0;
+      ctx.restore();
+    });
+
+    // Y-axis value labels (right side, current values)
+    const s1=STREAMS['traffic'], s2=STREAMS['traffic2'], s3=STREAMS['traffic3'];
+    if(s1&&s2&&s3){
+      ctx.font="9px 'JetBrains Mono'"; ctx.textAlign='right';
+      [[s1,'#8b5cf6'],[s2,'#38bdf8'],[s3,'#2dd4bf']].forEach(([s,c])=>{
+        const cur=Math.round(s.buf[s.buf.length-1]);
+        const buf=s.buf,pts=buf.length,range=s.max-s.min||1;
+        const ly=6+(1-(cur-s.min)/range)*(H-12);
+        ctx.fillStyle=c; ctx.fillText(cur+'GB', W-3, Math.max(12,Math.min(H-4,ly-3)));
+      });
+    }
+  }
+}
+
+function initLiveStreams(){
+  // Main traffic (3 series)
+  makeStream('traffic',  820, 400, 1200, '#8b5cf6');
+  makeStream('traffic2', 340, 150,  700, '#38bdf8');
+  makeStream('traffic3', 120,  40,  300, '#2dd4bf');
+  // Per-city latency
+  const latBases = {BOM:22,DEL:35,BLR:48,DXB:31,SIN:19,LHR:28};
+  CITIES.forEach(c=>makeStream('lat-'+c, latBases[c]||25, 5, 95, '#22c55e'));
+  // Incidents per hour
+  makeStream('incidents', 4, 0, 12, '#f87171');
+  // Per-brand bandwidth
+  BRANDS.forEach((b,i)=>makeStream('bw-'+b.id, 250+i*40, 80, 780, b.c));
+  // Overview stat card sparklines
+  makeStream('spark-active',  52, 44, 60, '#22c55e');
+  makeStream('spark-offline',  8,  2, 14, '#f87171');
+  makeStream('spark-latency', 23,  8, 80, '#38bdf8');
+  makeStream('spark-traffic',847,600,1100,'#a78bfa');
+  makeStream('spark-inc',      7,  3, 12, '#fbbf24');
+}
+
+function drawAllCharts(){
+  drawTrafficChart();
+  drawLatencyLiveChart();
+  drawDonutChart();
+  drawIncidentChart();
+  drawBwBrandChart();
+  renderPerfList();
+}
+
+function setPeriod(btn,p){
+  document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════
+function renderSettings(){
+  // Users
+  const ul=document.getElementById('user-list');if(ul){
+    const roleColor={Owner:'#8b5cf6',Engineer:'#22c55e',Analyst:'#38bdf8',Viewer:'#94a3b8'};
+    ul.innerHTML=USERS.map(u=>`<div class="user-row"><div class="u-av" style="background:${u.color}22;color:${u.color}">${u.name[0]}</div><div style="flex:1"><div class="u-name">${u.name}</div><div class="u-email">${u.email}</div></div><div style="display:flex;align-items:center;gap:8px"><span class="u-role" style="background:${roleColor[u.role]||'#94a3b8'}22;color:${roleColor[u.role]||'#94a3b8'}">${u.role}</span><button class="btn-icon" style="font-size:10px" onclick="showToast('Editing ${u.name}','info')">⋯</button></div></div>`).join('');
+  }
+  // Integrations
+  const il=document.getElementById('int-list');if(il){
+    il.innerHTML=INTEGRATIONS.map(ig=>`<div class="int-row"><div class="int-icon">${ig.icon}</div><div class="int-info"><div class="int-name">${ig.name}</div><div class="int-desc">${ig.desc}</div></div><div style="display:flex;align-items:center;gap:9px">${ig.on?`<span class="tag tag-green" style="font-size:9px">Connected</span>`:''}<button class="btn ${ig.on?'btn-secondary':'btn-primary'}" style="font-size:11px;padding:4px 12px" onclick="showToast('${ig.on?'Disconnecting':'Connecting'} ${ig.name}…','info')">${ig.on?'Disconnect':'Connect'}</button></div></div>`).join('');
+  }
+}
+// ═══════════════════════════════════════════════════
+// THEME TOGGLE
+// ═══════════════════════════════════════════════════
+let isLight = false;
+function toggleTheme(){
+  isLight = !isLight;
+  document.documentElement.classList.toggle('light', isLight);
+  const btn = document.getElementById('theme-toggle-btn');
+  if(btn) btn.textContent = isLight ? '🌒' : '🌙';
+  showToast(isLight ? 'Light mode on' : 'Dark mode on', 'info');
+}
+
+// ═══════════════════════════════════════════════════
+// WELCOME POPUP
+// ═══════════════════════════════════════════════════
+function showWelcome(){
+  const ov = document.getElementById('welcome-overlay');
+  if(ov){ ov.style.display = 'flex'; }
+}
+function closeWelcome(){
+  const ov = document.getElementById('welcome-overlay');
+  if(ov){
+    ov.style.transition = 'opacity 0.25s';
+    ov.style.opacity = '0';
+    setTimeout(()=>{ ov.style.display='none'; ov.style.opacity=''; }, 250);
+  }
+}
+function welcomeGoIncidents(){
+  closeWelcome();
+  setTimeout(()=>nav('incidents', document.querySelectorAll('.nav-item')[2]), 260);
+}
+
+function setSettingsTab(tab,el){
+  document.querySelectorAll('.sp').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sn-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sp-'+tab)?.classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
